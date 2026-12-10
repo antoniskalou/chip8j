@@ -30,4 +30,19 @@ public final class ByteUtil {
                 value & 0xF,
         };
     }
+
+    public static OverflowResult u8OverflowingAdd(int x, int y) {
+        int sum = x + y;
+        boolean overflowed = sum > 0xFF;
+        return new OverflowResult(sum & 0xFF, overflowed);
+    }
+
+    public static OverflowResult u8OverflowingSub(int x, int y) {
+        int diff = x - y;
+        boolean overflowed = diff < 0;
+        return new OverflowResult(diff & 0xFF, overflowed);
+    }
+
+    public record OverflowResult(int value, boolean overflowed) {
+    }
 }

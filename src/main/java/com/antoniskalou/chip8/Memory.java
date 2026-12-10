@@ -34,7 +34,7 @@ public final class Memory {
         ram[pos] = (byte) value;
     }
 
-    public void writeU16(int pos, byte value) {
+    public void writeU16(int pos, int value) {
         requireUnsigned(value, 16);
         requireRange(pos, 2);
 

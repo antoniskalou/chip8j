@@ -50,7 +50,9 @@ public final class Main {
         var buffer = screen.buffer();
         var sb = new StringBuilder();
         for (int i = 0; i < buffer.length; i++) {
+            // fixme: breaks on gradle, allow configuring
             sb.append(buffer[i] ? '█' : ' ');
+//            sb.append(buffer[i] ? '#' : ' ');
 
             // move to next row if width reached
             if (i % Screen.WIDTH == Screen.WIDTH - 1) {

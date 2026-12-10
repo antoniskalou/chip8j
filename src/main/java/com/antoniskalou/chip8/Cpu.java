@@ -1,5 +1,7 @@
 package com.antoniskalou.chip8;
 
+import java.util.random.RandomGenerator;
+
 import static com.antoniskalou.chip8.Operation.*;
 
 public final class Cpu {
@@ -10,6 +12,8 @@ public final class Cpu {
     private final boolean[] keys = new boolean[NUM_KEYS];
     private final Memory memory;
     private final Screen screen;
+
+    private final RandomGenerator random = RandomGenerator.getDefault();
 
     private int i = 0;
     private int pc = 0x200;
@@ -45,6 +49,10 @@ public final class Cpu {
         final int opcode = memory.readU16(pc);
         pc += 2;
         return opcode;
+    }
+
+    private void skip() {
+        pc += 2;
     }
 
     private Instruction decode(int opcode) {
@@ -142,7 +150,105 @@ public final class Cpu {
             case CLEAR -> screen.clear();
             case SET -> v[x] = n;
             case SET_INDEX -> i = n;
+            case SET_DELAY -> dt = v[x];
+            case SET_SOUND -> st = v[x];
+            case SET_VX_TO_VY -> v[x] = v[y];
+            case SET_FONT -> i = v[x] * 5;
+            case READ_DELAY -> v[x] = dt;
+            case ADD -> v[x] = ByteUtil.u8OverflowingAdd(v[x], n).value();
+            case ADD_TO_INDEX -> {
+                i += v[x];
+                if (i > 0x1000) {
+                    v[0xF] = 1;
+                }
+            }
+            case ADD_VX_TO_VY -> {
+                var result = ByteUtil.u8OverflowingAdd(v[x], v[y]);
+                v[x] = result.value();
+                v[0xF] = result.overflowed() ? 1 : 0;
+            }
+            case SUBTRACT_VY_FROM_VX -> {
+                var result = ByteUtil.u8OverflowingSub(v[x], v[y]);
+                v[x] = result.value();
+                v[0xF] = result.overflowed() ? 0 : 1;
+            }
+            case SUBTRACT_VX_FROM_VY -> {
+                var result = ByteUtil.u8OverflowingSub(v[y], v[x]);
+                v[x] = result.value();
+                v[0xF] = result.overflowed() ? 0 : 1;
+            }
+            case SHIFT_RIGHT -> {
+                v[x] = y >>> 1;
+                v[0xF] = y & 1;
+            }
+            case SHIFT_LEFT -> {
+                int vy = v[y];
+                v[x] = (vy << 1) & 0xFF;
+                v[0xF] = vy >>> 7;
+            }
+            case BINARY_OR -> {
+                v[x] |= v[y];
+                v[0xF] = 0;
+            }
+            case BINARY_AND -> {
+                v[x] &= v[y];
+                v[0xF] = 0;
+            }
+            case BINARY_XOR -> {
+                v[x] ^= v[y];
+                v[0xF] = 0;
+            }
+            case BCD -> {
+                int ones = v[x] % 10;
+                int tens = (v[x] / 10) % 10;
+                int hundreds = (v[x] / 100) % 10;
+                memory.writeU8(i, hundreds);
+                memory.writeU8(i + 1, tens);
+                memory.writeU8(i + 2, ones);
+            }
+            case SKIP_IF_EQ -> {
+                if (v[x] == n) {
+                    skip();
+                }
+            }
+            case SKIP_IF_NE -> {
+                if (v[x] != n) {
+                    skip();
+                }
+            }
+            case SKIP_IF_VX_VY_EQ -> {
+                if (v[x] == v[y]) {
+                    skip();
+                }
+            }
+            case SKIP_IF_VX_VY_NE -> {
+                if (v[x] != v[y]) {
+                    skip();
+                }
+            }
             case JUMP -> pc = n;
+            case CALL -> {
+                sp += 2;
+                memory.writeU16(sp, pc);
+                pc = n;
+            }
+            case RETURN -> {
+                int addr = memory.readU16(sp);
+                sp -= 2;
+                pc = addr;
+            }
+            case LOAD -> {
+                assert x < 0x10;
+                for (int j = 0; j <= x; j++) {
+                    v[j] = memory.readU8(i + j);
+                }
+            }
+            case STORE -> {
+                for (int j = 0; j <= x; j++) {
+                    memory.writeU8(i + j, v[j]);
+                }
+            }
+            case RANDOM -> v[x] = random.nextInt(256) & n;
             case DRAW -> {
                 int dx = v[x];
                 int dy = v[y];
