@@ -25,6 +25,11 @@ public class Main {
         memory.load(rom, Rom.BASE_ADDRESS);
 
         System.out.println(memory);
+
+        final var screen = new Screen();
+        screen.draw(memory, 1, 0, 0, 1);
+
+        System.out.println(screen);
     }
 
     private static void error(final Throwable error) {

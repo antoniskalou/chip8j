@@ -1,0 +1,59 @@
+package com.antoniskalou.chip8;
+
+import java.util.Arrays;
+
+public class Screen {
+    public static final int WIDTH = 64;
+    public static final int HEIGHT = 32;
+    // screen always has 64x32, it can be upscaled by the renderer
+    public static final int SIZE = WIDTH * HEIGHT;
+
+    private final boolean[] buffer = new boolean[SIZE];
+
+    void clear() {
+        Arrays.fill(buffer, false);
+    }
+
+    boolean[] buffer() {
+        return buffer;
+    }
+
+    boolean draw(Memory memory, int i, int x, int y, int rows) {
+        boolean fFlag = false;
+        for (int yLine = 0; yLine < rows; yLine++) {
+            final int pixels = memory.readU8(i + yLine);
+            for (int xLine = 0; xLine < 8; xLine++) {
+                if ((pixels & (0b1000_0000 >> xLine)) != 0) {
+                    final int x1 = (x + xLine) % WIDTH;
+                    final int y1 = (y + yLine) % HEIGHT;
+                    final int idx = x1 + WIDTH * y1;
+
+                    fFlag |= buffer[idx];
+                    buffer[idx] ^= true;
+                }
+            }
+        }
+        return fFlag;
+    }
+
+    @Override
+    public String toString() {
+        var sb = new StringBuilder();
+        sb.append("Screen(").append(buffer.length).append(" bytes)\n");
+
+        for (int i = 0; i < buffer.length; i++) {
+            if (i % WIDTH == 0) {
+                final int row = (i / 64) + 1;
+                sb.append(String.format("%02d: ", row));
+            }
+
+            sb.append(String.format("%d ", buffer[i] ? 1 : 0));
+
+            if (i % WIDTH == WIDTH - 1) {
+                sb.append("\n");
+            }
+        }
+
+        return sb.toString();
+    }
+}
