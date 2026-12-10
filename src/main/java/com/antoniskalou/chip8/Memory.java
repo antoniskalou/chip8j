@@ -42,6 +42,26 @@ public class Memory {
         ram[pos + 1] = (byte) value;
     }
 
+    @Override
+    public String toString() {
+        var sb = new StringBuilder();
+        sb.append("Memory(").append(ram.length).append(" bytes)\n");
+
+        for (int i = 0; i < ram.length; i++) {
+            if (i % 16 == 0) {
+                sb.append(String.format("%04X: ", i));
+            }
+
+            sb.append(String.format("%02X ", Byte.toUnsignedInt(ram[i])));
+
+            if (i % 16 == 15) {
+                sb.append('\n');
+            }
+        }
+
+        return sb.toString();
+    }
+
     private void requireUnsigned(int value, int bits) {
         final int max = (1 << bits) - 1;
 

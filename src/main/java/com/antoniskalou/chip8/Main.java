@@ -2,7 +2,6 @@ package com.antoniskalou.chip8;
 
 import java.io.IOException;
 import java.nio.file.Path;
-import java.util.Arrays;
 
 public class Main {
     static void main(String[] args) {
@@ -11,7 +10,7 @@ public class Main {
         }
 
         final var path = Path.of(args[0]);
-        System.out.println("Loading ROM from " + path);
+        System.out.println("Loading ROM from " + path + "...");
 
         final byte[] rom;
         try {
@@ -25,7 +24,7 @@ public class Main {
         memory.load(Fonts.FONTSET, Fonts.BASE_ADDRESS);
         memory.load(rom, Rom.BASE_ADDRESS);
 
-        System.out.println(Arrays.toString(rom));
+        System.out.println(memory);
     }
 
     private static void error(final Throwable error) {
