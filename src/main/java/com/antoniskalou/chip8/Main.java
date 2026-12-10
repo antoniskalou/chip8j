@@ -27,12 +27,34 @@ public final class Main {
 
         final var screen = new Screen();
         screen.draw(memory, 1, 0, 0, 1);
-        System.out.println(screen);
 
         final var cpu = new Cpu(memory, screen);
+
+        clearConsole();
         while (true) {
             cpu.tick();
+            renderScreen(screen);
+            waitForNextTick();
         }
+    }
+
+    private static void waitForNextTick() {
+        try {
+            Thread.sleep(20);
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private static void renderScreen(Screen screen) {
+        System.out.print("\033[H"); // move cursor to top-left
+        System.out.println(screen);
+        System.out.flush();
+    }
+
+    private static void clearConsole() {
+        System.out.println("\033[H\033[2J");
+        System.out.flush();
     }
 
     private static void error(final Throwable error) {

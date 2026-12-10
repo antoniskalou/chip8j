@@ -134,6 +134,11 @@ public final class Cpu {
     }
 
     private void execute(Instruction inst) {
-        System.out.println("Executing instruction: " + inst);
+        final int operand = inst.operand();
+
+        switch (inst.operation()) {
+            case CLEAR -> screen.clear();
+            case JUMP -> pc = operand;
+        }
     }
 }
