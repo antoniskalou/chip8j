@@ -227,7 +227,20 @@ public final class Cpu {
                     skip();
                 }
             }
+            case SKIP_IF_PRESSED -> {
+                int key = v[x];
+                if (keys[key]) {
+                    skip();
+                }
+            }
+            case SKIP_IF_NOT_PRESSED -> {
+                int key = v[x];
+                if (!keys[key]) {
+                    skip();
+                }
+            }
             case JUMP -> pc = n;
+            case JUMP_V0 -> pc = n + v[0x0];
             case CALL -> {
                 sp += 2;
                 memory.writeU16(sp, pc);
@@ -255,6 +268,22 @@ public final class Cpu {
                 int dy = v[y];
                 boolean f = screen.draw(memory, i, dx, dy, n);
                 v[0xF] = f ? 1 : 0;
+            }
+            case WAIT_UNTIL_PRESSED -> {
+                int pressed = -1;
+                for (int j = 0; j < keys.length; j++) {
+                    if (keys[j]) {
+                        pressed = j;
+                        break;
+                    }
+                }
+
+                if (pressed >= 0) {
+                    v[x] = pressed;
+                } else {
+                    // keep looping
+                    pc -= 2;
+                }
             }
             default -> throw new IllegalStateException("unsupported operation: " + inst.operation());
         }
