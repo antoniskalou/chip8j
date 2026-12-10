@@ -4,6 +4,6 @@ public record Instruction(
         Operation operation,
         int x,
         int y,
-        int operand
+        int n
 ) {
 }

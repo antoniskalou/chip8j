@@ -47,8 +47,22 @@ public final class Main {
     }
 
     private static void renderScreen(Screen screen) {
+        var buffer = screen.buffer();
+        var sb = new StringBuilder();
+        for (int i = 0; i < buffer.length; i++) {
+            sb.append(buffer[i] ? '█' : ' ');
+
+            // move to next row if width reached
+            if (i % Screen.WIDTH == Screen.WIDTH - 1) {
+                sb.append("\n");
+            }
+        }
+        renderConsole(sb.toString());
+    }
+
+    private static void renderConsole(String string) {
         System.out.print("\033[H"); // move cursor to top-left
-        System.out.println(screen);
+        System.out.println(string);
         System.out.flush();
     }
 

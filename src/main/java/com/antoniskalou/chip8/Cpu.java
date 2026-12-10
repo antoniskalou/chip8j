@@ -134,11 +134,22 @@ public final class Cpu {
     }
 
     private void execute(Instruction inst) {
-        final int operand = inst.operand();
+        final int x = inst.x();
+        final int y = inst.y();
+        final int n = inst.n();
 
         switch (inst.operation()) {
             case CLEAR -> screen.clear();
-            case JUMP -> pc = operand;
+            case SET -> v[x] = n;
+            case SET_INDEX -> i = n;
+            case JUMP -> pc = n;
+            case DRAW -> {
+                int dx = v[x];
+                int dy = v[y];
+                boolean f = screen.draw(memory, i, dx, dy, n);
+                v[0xF] = f ? 1 : 0;
+            }
+            default -> throw new IllegalStateException("unsupported operation: " + inst.operation());
         }
     }
 }
