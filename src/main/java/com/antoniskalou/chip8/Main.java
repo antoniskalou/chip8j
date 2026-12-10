@@ -33,7 +33,7 @@ public final class Main {
         clearConsole();
         while (true) {
             cpu.tick();
-            renderScreen(screen);
+            renderScreen(screen, false);
             waitForNextTick();
         }
     }
@@ -46,17 +46,18 @@ public final class Main {
         }
     }
 
-    private static void renderScreen(Screen screen) {
+    private static void renderScreen(Screen screen, boolean classicMode) {
         var buffer = screen.buffer();
         var sb = new StringBuilder();
         for (int i = 0; i < buffer.length; i++) {
             // fixme: breaks on gradle, allow configuring
-            sb.append(buffer[i] ? '█' : ' ');
+            char sprite = classicMode ? '#' : '█';
+            sb.append(buffer[i] ? sprite : ' ');
 //            sb.append(buffer[i] ? '#' : ' ');
 
             // move to next row if width reached
             if (i % Screen.WIDTH == Screen.WIDTH - 1) {
-                sb.append("\n");
+                sb.append('\n');
             }
         }
         renderConsole(sb.toString());
