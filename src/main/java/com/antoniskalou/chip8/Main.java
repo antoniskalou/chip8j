@@ -23,13 +23,16 @@ public final class Main {
         final var memory = new Memory();
         memory.load(Fonts.FONTSET, Fonts.BASE_ADDRESS);
         memory.load(rom, Rom.BASE_ADDRESS);
-
         System.out.println(memory);
 
         final var screen = new Screen();
         screen.draw(memory, 1, 0, 0, 1);
-
         System.out.println(screen);
+
+        final var cpu = new Cpu(memory, screen);
+        while (true) {
+            cpu.tick();
+        }
     }
 
     private static void error(final Throwable error) {
