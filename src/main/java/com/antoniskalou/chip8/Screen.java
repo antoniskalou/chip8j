@@ -2,7 +2,7 @@ package com.antoniskalou.chip8;
 
 import java.util.Arrays;
 
-public class Screen {
+public final class Screen {
     public static final int WIDTH = 64;
     public static final int HEIGHT = 32;
     // screen always has 64x32, it can be upscaled by the renderer

@@ -1,6 +1,6 @@
 package com.antoniskalou.chip8;
 
-public class Fonts {
+public final class Fonts {
     public static final byte[] FONTSET = {
             (byte) 0xF0, (byte) 0x90, (byte) 0x90, (byte) 0x90, (byte) 0xF0, // 0
             (byte) 0x20, (byte) 0x60, (byte) 0x20, (byte) 0x20, (byte) 0x70, // 1
@@ -19,8 +19,9 @@ public class Fonts {
             (byte) 0xF0, (byte) 0x80, (byte) 0xF0, (byte) 0x80, (byte) 0xF0, // E
             (byte) 0xF0, (byte) 0x80, (byte) 0xF0, (byte) 0x80, (byte) 0x80  // F
     };
-
     public static final int FONTSET_SIZE = FONTSET.length;
-
     public static final int BASE_ADDRESS = 0x0;
+
+    private Fonts() {
+    }
 }

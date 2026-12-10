@@ -3,7 +3,7 @@ package com.antoniskalou.chip8;
 import java.io.IOException;
 import java.nio.file.Path;
 
-public class Main {
+public final class Main {
     static void main(String[] args) {
         if (args.length < 1) {
             usage();

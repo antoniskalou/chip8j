@@ -1,6 +1,6 @@
 package com.antoniskalou.chip8;
 
-public class Memory {
+public final class Memory {
     public static final int RAM_SIZE = 4096;
 
     private final byte[] ram = new byte[RAM_SIZE];
