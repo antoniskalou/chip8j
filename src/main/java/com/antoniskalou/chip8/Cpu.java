@@ -178,13 +178,14 @@ public final class Cpu {
                 v[0xF] = result.overflowed() ? 0 : 1;
             }
             case SHIFT_RIGHT -> {
-                v[x] = y >>> 1;
-                v[0xF] = y & 1;
+                int value = v[y];
+                v[x] = value >>> 1;
+                v[0xF] = value & 1;
             }
             case SHIFT_LEFT -> {
-                int vy = v[y];
-                v[x] = (vy << 1) & 0xFF;
-                v[0xF] = vy >>> 7;
+                int value = v[y];
+                v[x] = (value << 1) & 0xFF;
+                v[0xF] = value >>> 7;
             }
             case BINARY_OR -> {
                 v[x] |= v[y];

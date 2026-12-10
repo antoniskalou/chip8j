@@ -17,16 +17,16 @@ public final class ByteUtil {
 
     public static int[] u8ToNibbles(int value) {
         return new int[]{
-                (value >> 4) & 0xF,
+                (value >>> 4) & 0xF,
                 value & 0xF
         };
     }
 
     public static int[] u16ToNibbles(int value) {
         return new int[]{
-                (value >> 12) & 0xF,
-                (value >> 8) & 0xF,
-                (value >> 4) & 0xF,
+                (value >>> 12) & 0xF,
+                (value >>> 8) & 0xF,
+                (value >>> 4) & 0xF,
                 value & 0xF,
         };
     }
