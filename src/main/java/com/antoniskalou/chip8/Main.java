@@ -2,6 +2,7 @@ package com.antoniskalou.chip8;
 
 import com.antoniskalou.chip8.cpu.Cpu;
 
+import javax.sound.sampled.LineUnavailableException;
 import java.io.IOException;
 import java.util.concurrent.TimeUnit;
 
@@ -38,7 +39,8 @@ public final class Main {
         final var screen = new Screen();
         final var cpu = new Cpu(memory, screen);
 
-        try (final var console = new Console(opts.isClassicMode)) {
+        try (final var console = new Console(opts.isClassicMode);
+             final var buzzer = new Buzzer()) {
             console.clear();
 
             boolean shouldExit = false;
@@ -53,10 +55,16 @@ public final class Main {
                     }
                 });
 
+                if (cpu.isSoundPlaying()) {
+                    buzzer.start();
+                } else {
+                    buzzer.stop();
+                }
+
                 console.render(screen);
                 waitForNextTick(elapsed);
             }
-        } catch (IOException e) {
+        } catch (IOException | LineUnavailableException e) {
             error(e);
         }
     }

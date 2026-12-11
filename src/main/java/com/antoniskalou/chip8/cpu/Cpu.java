@@ -48,6 +48,10 @@ public final class Cpu {
         displayWait.displayRefresh();
     }
 
+    public boolean isSoundPlaying() {
+        return st > 2;
+    }
+
     public void tick() {
         // suspend execution if we're waiting for press
         if (keyWait.isWaiting()) {
