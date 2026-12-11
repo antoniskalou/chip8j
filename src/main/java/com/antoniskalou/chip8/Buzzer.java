@@ -19,7 +19,7 @@ public class Buzzer implements AutoCloseable {
         var format = new AudioFormat(SAMPLE_RATE, 8, 1, true, false);
 
         line = AudioSystem.getSourceDataLine(format);
-        line.open(format);
+        line.open(format, 1024);
 
         // line belongs to audioThread from here on
         audioThread = new Thread(this::play);
@@ -30,7 +30,7 @@ public class Buzzer implements AutoCloseable {
     private void play() {
         line.start();
 
-        byte[] buffer = new byte[1024];
+        byte[] buffer = new byte[512];
         while (running) {
             if (playing) {
                 for (int i = 0; i < buffer.length; i++) {
