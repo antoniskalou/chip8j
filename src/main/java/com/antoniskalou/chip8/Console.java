@@ -3,8 +3,6 @@ package com.antoniskalou.chip8;
 import org.jline.terminal.Attributes;
 import org.jline.terminal.Terminal;
 import org.jline.terminal.TerminalBuilder;
-import org.jline.utils.AttributedStringBuilder;
-import org.jline.utils.AttributedStyle;
 import org.jline.utils.NonBlockingReader;
 
 import java.io.IOException;
@@ -22,14 +20,11 @@ public class Console implements AutoCloseable {
     private final Terminal terminal;
     private final Attributes originalAttributes;
     private final StringBuilder inputBuffer = new StringBuilder();
-    private final AttributedStringBuilder outputBuffer;
+
+    private final char[] outputBuffer = new char[Screen.SIZE + Screen.HEIGHT];
 
     public Console(boolean asciiOnly) throws IOException {
         this.asciiOnly = asciiOnly;
-
-        outputBuffer = new AttributedStringBuilder(Screen.SIZE + Screen.HEIGHT)
-                .style(AttributedStyle.DEFAULT.foregroundRgb(0x00ff00))
-                .style(AttributedStyle.DEFAULT.backgroundRgb(0x000000));
 
         terminal = TerminalBuilder.builder()
                 .system(true)
@@ -57,24 +52,20 @@ public class Console implements AutoCloseable {
     }
 
     public void render(Screen screen) {
-        outputBuffer.setLength(0);
+        final char sprite = asciiOnly ? '#' : '█';
 
-        char sprite = asciiOnly ? '#' : '█';
+        int pos = 0;
         for (int i = 0; i < screen.size(); i++) {
-            outputBuffer.append(screen.pixelAt(i) ? sprite : ' ');
+            outputBuffer[pos++] = screen.pixelAt(i) ? sprite : ' ';
 
             // move to next row if width reached
             if (i % Screen.WIDTH == Screen.WIDTH - 1) {
-                outputBuffer.append('\n');
+                outputBuffer[pos++] = '\n';
             }
         }
 
         terminal.writer().print(CONSOLE_HOME);
-        if (asciiOnly) {
-            terminal.writer().print(outputBuffer);
-        } else {
-            terminal.writer().print(outputBuffer.toAnsi());
-        }
+        terminal.writer().write(outputBuffer, 0, pos);
         terminal.writer().print("\nPress ESC to quit");
         terminal.flush();
     }
