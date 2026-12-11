@@ -1,5 +1,6 @@
 package com.antoniskalou.chip8;
 
+import java.util.Arrays;
 import java.util.random.RandomGenerator;
 
 import static com.antoniskalou.chip8.Operation.*;
@@ -32,8 +33,12 @@ public final class Cpu {
         );
     }
 
+    public void clearKeys() {
+        Arrays.fill(keys, false);
+    }
+
     public void pressKey(int key, boolean pressed) {
-        assert (key < 0x10);
+        assert (key >= 0 && key < 0x10);
         keys[key] = pressed;
     }
 
@@ -43,6 +48,11 @@ public final class Cpu {
 
     public void tick() {
         execute(decode(fetch()));
+    }
+
+    public void tickTimers() {
+        if (dt > 0) dt -= 1;
+        if (st > 0) st -= 1;
     }
 
     private int fetch() {

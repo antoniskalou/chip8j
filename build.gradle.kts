@@ -23,6 +23,12 @@ tasks.jar {
 }
 
 dependencies {
+    val jlineVersion = "4.7.1"
+
+    // terminal key handling
+    implementation("org.jline:jline-terminal:$jlineVersion")
+    implementation("org.jline:jline-terminal-ffm:$jlineVersion")
+
     testImplementation(platform("org.junit:junit-bom:6.0.0"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")

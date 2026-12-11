@@ -1,5 +1,7 @@
 package com.antoniskalou.chip8;
 
+import org.jline.utils.NonBlockingReader;
+
 import java.io.IOException;
 import java.nio.file.Path;
 
@@ -22,15 +24,71 @@ public final class Main {
         System.out.println(memory);
 
         final var screen = new Screen();
-        final var console = new ConsoleRenderer(System.out, opts.isClassicMode);
+        final Console console;
+        try {
+            // fixme: use try-with-resources
+            console = new Console(opts.isClassicMode);
+        } catch (IOException e) {
+            error(e);
+            return;
+        }
 
         final var cpu = new Cpu(memory, screen);
         console.clear();
-        while (true) {
+
+        boolean shouldExit = false;
+        while (!shouldExit) {
+            shouldExit = handleInput(console, cpu);
+            cpu.tickTimers();
             cpu.tick();
             console.render(screen);
             waitForNextTick();
         }
+
+        try {
+            console.close();
+        } catch (IOException e) {
+            error(e);
+        }
+    }
+
+    private static boolean handleInput(Console console, Cpu cpu) {
+        try {
+            final int scancode = console.readKey();
+            if (scancode == 27 || scancode == 'Q') {
+                return true;
+            }
+
+            final int key = switch (scancode) {
+                case '1' -> 0x1;
+                case '2' -> 0x2;
+                case '3' -> 0x3;
+                case '4' -> 0xC;
+                case 'q' -> 0x4;
+                case 'w' -> 0x5;
+                case 'e' -> 0x6;
+                case 'r' -> 0xD;
+                case 'a' -> 0x7;
+                case 's' -> 0x8;
+                case 'd' -> 0x9;
+                case 'f' -> 0xE;
+                case 'z' -> 0xA;
+                case 'x' -> 0x0;
+                case 'c' -> 0xB;
+                case 'v' -> 0xF;
+                case NonBlockingReader.READ_EXPIRED -> -2;
+                default -> -1;
+            };
+
+            cpu.clearKeys();
+            if (key >= 0) {
+                cpu.pressKey(key, true);
+            }
+        } catch (IOException e) {
+            error(e);
+        }
+
+        return false;
     }
 
     private static void waitForNextTick() {
