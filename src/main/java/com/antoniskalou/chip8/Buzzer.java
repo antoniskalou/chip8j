@@ -7,30 +7,62 @@ import javax.sound.sampled.SourceDataLine;
 
 public class Buzzer implements AutoCloseable {
     private static final float SAMPLE_RATE = 44100;
+
     private final SourceDataLine line;
+
+    private final Thread audioThread;
+
+    private volatile boolean playing = false;
+    private volatile boolean running = true;
 
     public Buzzer() throws LineUnavailableException {
         var format = new AudioFormat(SAMPLE_RATE, 8, 1, true, false);
+
         line = AudioSystem.getSourceDataLine(format);
         line.open(format);
+
+        // line belongs to audioThread from here on
+        audioThread = new Thread(this::play);
+        audioThread.setDaemon(true);
+        audioThread.start();
+    }
+
+    private void play() {
+        line.start();
+
+        byte[] buffer = new byte[1024];
+        while (running) {
+            if (playing) {
+                for (int i = 0; i < buffer.length; i++) {
+                    buffer[i] = (byte) ((i % 100 < 50) ? 100 : -100);
+                }
+
+                line.write(buffer, 0, buffer.length);
+            } else {
+                line.flush();
+            }
+        }
+
+        line.stop();
+        line.close();
     }
 
     public void start() {
-        line.start();
-        byte[] buffer = new byte[1024];
-        for (int i = 0; i < buffer.length; i++) {
-            buffer[i] = (byte) ((i % 100 < 50) ? 100 : -100);
-        }
-        line.write(buffer, 0, buffer.length);
+        playing = true;
     }
 
     public void stop() {
-        line.stop();
+        playing = false;
     }
 
     @Override
     public void close() {
-        line.stop();
-        line.close();
+        running = false;
+
+        try {
+            audioThread.join();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
     }
 }
