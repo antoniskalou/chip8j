@@ -40,10 +40,6 @@ public final class Cpu {
         keyWait.onKeyEvent(key, pressed);
     }
 
-    public boolean isSoundPlaying() {
-        return st > 2;
-    }
-
     public void tick() {
         if (keyWait.isWaiting()) {
             // suspend execution if we're waiting for press
