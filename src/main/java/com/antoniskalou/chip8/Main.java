@@ -5,16 +5,12 @@ import java.nio.file.Path;
 
 public final class Main {
     static void main(String[] args) {
-        if (args.length < 1) {
-            usage();
-        }
+        var opts = parseOptions(args);
 
-        final var path = Path.of(args[0]);
-        System.out.println("Loading ROM from " + path + "...");
-
+        System.out.println("Loading ROM from " + opts.path + "...");
         final byte[] rom;
         try {
-            rom = Rom.load(path);
+            rom = Rom.load(opts.path);
         } catch (IOException e) {
             error(e);
             return;
@@ -26,7 +22,7 @@ public final class Main {
         System.out.println(memory);
 
         final var screen = new Screen();
-        final var console = new ConsoleRenderer(System.out, false);
+        final var console = new ConsoleRenderer(System.out, opts.isClassicMode);
 
         final var cpu = new Cpu(memory, screen);
         console.clear();
@@ -45,13 +41,56 @@ public final class Main {
         }
     }
 
+    private static Options parseOptions(String[] args) {
+        if (args.length < 1) {
+            usage();
+        }
+
+        boolean isClassicMode = false;
+        String path = null;
+
+        for (var arg : args) {
+            switch (arg) {
+                case "--classic-mode" -> isClassicMode = true;
+                default -> {
+                    if (arg.startsWith("-")) {
+                        usage("Unknown option: " + arg);
+                    }
+
+                    if (path != null) {
+                        usage("Unexpected argument: " + arg);
+                    }
+
+                    path = arg;
+                }
+            }
+        }
+
+        if (path == null) {
+            usage();
+        }
+
+        return new Options(Path.of(path), isClassicMode);
+    }
+
     private static void error(final Throwable error) {
         error.printStackTrace(System.err);
         System.exit(2);
     }
 
+    private static void usage(String msg) {
+        System.err.println(msg);
+        System.err.println();
+        usage();
+    }
+
     private static void usage() {
-        System.err.print("Usage: chip8.jar <rom path>");
+        System.err.println("Usage: chip8.jar [options] <rom path>\n");
+        System.err.println("Options:");
+        System.err.println("  --classic-mode: enable the \"classic\" sprite sheet (for incompatible terminals)");
         System.exit(1);
+    }
+
+    private record Options(Path path, boolean isClassicMode) {
     }
 }
