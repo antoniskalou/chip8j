@@ -13,6 +13,7 @@ public final class Cpu {
     private final Memory memory;
     private final Screen screen;
     private final KeyWait keyWait = new KeyWait();
+    private final DisplayWait displayWait = new DisplayWait();
 
     private final RandomGenerator random = RandomGenerator.getDefault();
 
@@ -40,13 +41,31 @@ public final class Cpu {
         keyWait.onKeyEvent(key, pressed);
     }
 
+    public void displayRefresh() {
+        displayWait.displayRefresh();
+    }
+
     public void tick() {
+        // suspend execution if we're waiting for press
         if (keyWait.isWaiting()) {
-            // suspend execution if we're waiting for press
             return;
         }
 
-        execute(decode(fetch()));
+        // execute any pending display events
+        if (displayWait.isWaiting()) {
+            displayWait.resume().ifPresent(this::execute);
+            return;
+        }
+
+        var inst = decode(fetch());
+
+        // pause execution if DRAW is requested and display can't be acquired
+        if (inst.operation() == DRAW && !displayWait.tryAcquire()) {
+            displayWait.waitFor(inst);
+            return;
+        }
+
+        execute(inst);
     }
 
     public void tickTimers() {

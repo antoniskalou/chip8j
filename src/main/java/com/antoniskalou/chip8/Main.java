@@ -53,6 +53,7 @@ public final class Main {
         while (!shouldExit) {
             shouldExit = handleInput(console, cpu);
 
+            cpu.displayRefresh();
             cpu.tickTimers();
             var elapsed = timed(() -> {
                 for (int i = 0; i < CYCLES_PER_REFRESH; i++) {
