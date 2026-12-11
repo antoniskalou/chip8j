@@ -22,7 +22,6 @@ public final class Main {
     static void main(String[] args) {
         var opts = parseOptions(args);
 
-        System.out.println("Loading ROM from " + opts.path + "...");
         final byte[] rom;
         try {
             rom = Rom.load(opts.path);
@@ -34,39 +33,28 @@ public final class Main {
         final var memory = new Memory();
         memory.load(Fonts.FONTSET, Fonts.BASE_ADDRESS);
         memory.load(rom, Rom.BASE_ADDRESS);
-        System.out.println(memory);
 
         final var screen = new Screen();
-        final Console console;
-        try {
-            // fixme: use try-with-resources
-            console = new Console(opts.isClassicMode);
-        } catch (IOException e) {
-            error(e);
-            return;
-        }
-
         final var cpu = new Cpu(memory, screen);
-        console.clear();
 
-        boolean shouldExit = false;
-        while (!shouldExit) {
-            shouldExit = handleInput(console, cpu);
+        try (final var console = new Console(opts.isClassicMode)) {
+            console.clear();
 
-            cpu.displayRefresh();
-            cpu.tickTimers();
-            var elapsed = timed(() -> {
-                for (int i = 0; i < CYCLES_PER_REFRESH; i++) {
-                    cpu.tick();
-                }
-            });
+            boolean shouldExit = false;
+            while (!shouldExit) {
+                shouldExit = handleInput(console, cpu);
 
-            console.render(screen);
-            waitForNextTick(elapsed);
-        }
+                cpu.displayRefresh();
+                cpu.tickTimers();
+                var elapsed = timed(() -> {
+                    for (int i = 0; i < CYCLES_PER_REFRESH; i++) {
+                        cpu.tick();
+                    }
+                });
 
-        try {
-            console.close();
+                console.render(screen);
+                waitForNextTick(elapsed);
+            }
         } catch (IOException e) {
             error(e);
         }
