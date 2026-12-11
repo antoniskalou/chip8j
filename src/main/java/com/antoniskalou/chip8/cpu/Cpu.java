@@ -1,8 +1,11 @@
-package com.antoniskalou.chip8;
+package com.antoniskalou.chip8.cpu;
+
+import com.antoniskalou.chip8.Memory;
+import com.antoniskalou.chip8.Screen;
 
 import java.util.random.RandomGenerator;
 
-import static com.antoniskalou.chip8.Operation.*;
+import static com.antoniskalou.chip8.cpu.Operation.*;
 
 public final class Cpu {
     private static final int NUM_REGS = 16;

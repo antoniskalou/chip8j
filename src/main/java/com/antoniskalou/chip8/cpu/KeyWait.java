@@ -1,8 +1,8 @@
-package com.antoniskalou.chip8;
+package com.antoniskalou.chip8.cpu;
 
 import java.util.function.IntConsumer;
 
-public final class KeyWait {
+final class KeyWait {
     private State state = State.IDLE;
     private int key = -1;
 

@@ -1,5 +1,7 @@
 package com.antoniskalou.chip8;
 
+import com.antoniskalou.chip8.cpu.Cpu;
+
 import java.io.IOException;
 import java.util.concurrent.TimeUnit;
 

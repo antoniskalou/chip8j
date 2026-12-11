@@ -1,6 +1,6 @@
-package com.antoniskalou.chip8;
+package com.antoniskalou.chip8.cpu;
 
-public record Instruction(
+record Instruction(
         Operation operation,
         int x,
         int y,

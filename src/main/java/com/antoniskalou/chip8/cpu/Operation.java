@@ -1,6 +1,6 @@
-package com.antoniskalou.chip8;
+package com.antoniskalou.chip8.cpu;
 
-public enum Operation {
+enum Operation {
     CLEAR,
     RETURN,
     SET,

@@ -1,11 +1,11 @@
-package com.antoniskalou.chip8;
+package com.antoniskalou.chip8.cpu;
 
 import java.util.Optional;
 
 /**
  * Encapsulates the logic for the Chip8 drawing "quick".
  */
-public final class DisplayWait {
+final class DisplayWait {
     private boolean drawPermit;
     private Instruction pendingDraw;
 

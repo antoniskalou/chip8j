@@ -1,6 +1,6 @@
-package com.antoniskalou.chip8;
+package com.antoniskalou.chip8.cpu;
 
-public final class ByteUtil {
+final class ByteUtil {
     private ByteUtil() {
     }
 
