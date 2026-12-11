@@ -34,10 +34,9 @@ public class Console implements AutoCloseable {
     public void render(Screen screen) {
         sb.setLength(0);
 
-        var buffer = screen.buffer();
         char sprite = isClassicMode ? '#' : '█';
-        for (int i = 0; i < buffer.length; i++) {
-            sb.append(buffer[i] ? sprite : ' ');
+        for (int i = 0; i < screen.size(); i++) {
+            sb.append(screen.pixelAt(i) ? sprite : ' ');
 
             // move to next row if width reached
             if (i % Screen.WIDTH == Screen.WIDTH - 1) {

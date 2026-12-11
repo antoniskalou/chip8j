@@ -10,15 +10,20 @@ public final class Screen {
 
     private final boolean[] buffer = new boolean[SIZE];
 
-    void clear() {
+    public void clear() {
         Arrays.fill(buffer, false);
     }
 
-    boolean[] buffer() {
-        return buffer;
+    public int size() {
+        return buffer.length;
     }
 
-    boolean draw(Memory memory, int i, int x, int y, int rows) {
+    public boolean pixelAt(int index) {
+        assert (index >= 0 && index < buffer.length);
+        return buffer[index];
+    }
+
+    public boolean draw(Memory memory, int i, int x, int y, int rows) {
         boolean fFlag = false;
         for (int yLine = 0; yLine < rows; yLine++) {
             final int pixels = memory.readU8(i + yLine);
