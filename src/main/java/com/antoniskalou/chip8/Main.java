@@ -40,7 +40,7 @@ public final class Main {
         final var screen = new Screen();
         final var cpu = new Cpu(memory, screen);
 
-        try (final var console = new Console(opts.isClassicMode);
+        try (final var console = new Console(opts.asciiOnly);
              final var buzzer = new Buzzer()) {
             console.clear();
 
@@ -120,7 +120,7 @@ public final class Main {
 
     private static Options parseOptions(String[] args) {
         var parser = new OptionParser();
-        parser.accepts("classic-mode", "Enable the \"classic\" mode sprite sheet");
+        parser.accepts("ascii", "Only use ASCII characters and disable colours");
         var backgroundOpt = parser.accepts("background",
                 "Set the background color (e.g. 00ff00)"
         ).withOptionalArg().ofType(String.class);
@@ -138,7 +138,7 @@ public final class Main {
                 options.valueOf(pathOrUrlArg),
                 options.valueOf(backgroundOpt),
                 options.valueOf(foregroundOpt),
-                options.has("classic-mode")
+                options.has("ascii")
         );
     }
 
@@ -160,7 +160,7 @@ public final class Main {
             String pathOrUrl,
             String backgroundColor,
             String foregroundColor,
-            boolean isClassicMode
+            boolean asciiOnly
     ) {
     }
 }

@@ -17,18 +17,20 @@ public class Console implements AutoCloseable {
     // move cursor to top left
     private static final String CONSOLE_HOME = "\033[H";
 
-    public final boolean isClassicMode;
-    public final AttributedStyle foregroundColor = AttributedStyle.DEFAULT.foregroundRgb(0x00FF00);
+    public final boolean asciiOnly;
 
     private final Terminal terminal;
     private final Attributes originalAttributes;
     private final StringBuilder inputBuffer = new StringBuilder();
-    private final AttributedStringBuilder outputBuffer =
-            new AttributedStringBuilder(Screen.SIZE + Screen.HEIGHT)
-                    .style(foregroundColor);
+    private final AttributedStringBuilder outputBuffer;
 
-    public Console(boolean isClassicMode) throws IOException {
-        this.isClassicMode = isClassicMode;
+    public Console(boolean asciiOnly) throws IOException {
+        this.asciiOnly = asciiOnly;
+
+        outputBuffer = new AttributedStringBuilder(Screen.SIZE + Screen.HEIGHT)
+                .style(AttributedStyle.DEFAULT.foregroundRgb(0x00ff00))
+                .style(AttributedStyle.DEFAULT.backgroundRgb(0x000000));
+
         terminal = TerminalBuilder.builder()
                 .system(true)
                 .build();
@@ -57,7 +59,7 @@ public class Console implements AutoCloseable {
     public void render(Screen screen) {
         outputBuffer.setLength(0);
 
-        char sprite = isClassicMode ? '#' : '█';
+        char sprite = asciiOnly ? '#' : '█';
         for (int i = 0; i < screen.size(); i++) {
             outputBuffer.append(screen.pixelAt(i) ? sprite : ' ');
 
@@ -68,7 +70,11 @@ public class Console implements AutoCloseable {
         }
 
         terminal.writer().print(CONSOLE_HOME);
-        terminal.writer().print(outputBuffer.toAnsi());
+        if (asciiOnly) {
+            terminal.writer().print(outputBuffer);
+        } else {
+            terminal.writer().print(outputBuffer.toAnsi());
+        }
         terminal.writer().print("\nPress ESC to quit");
         terminal.flush();
     }
