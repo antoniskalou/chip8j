@@ -12,6 +12,7 @@ public final class Cpu {
     private final boolean[] keys = new boolean[NUM_KEYS];
     private final Memory memory;
     private final Screen screen;
+    private final KeyWait keyWait = new KeyWait();
 
     private final RandomGenerator random = RandomGenerator.getDefault();
 
@@ -20,6 +21,8 @@ public final class Cpu {
     private int sp = 0xFA0;
     private int dt = 0;
     private int st = 0;
+    // the register that was used to wait for key
+    private int keyWaitRegister = -1;
 
     public Cpu(Memory memory, Screen screen) {
         this.memory = memory;
@@ -33,8 +36,11 @@ public final class Cpu {
     }
 
     public void pressKey(int key, boolean pressed) {
-        assert (key >= 0 && key < 0x10);
+        assert (key >= 0 && key < NUM_KEYS);
+
         keys[key] = pressed;
+        keyWait.onKeyEvent(key, pressed)
+                .ifPresent(value -> v[keyWaitRegister] = value);
     }
 
     public boolean isSoundPlaying() {
@@ -42,6 +48,11 @@ public final class Cpu {
     }
 
     public void tick() {
+        if (keyWait.isWaiting()) {
+            // suspend execution if we're waiting for press
+            return;
+        }
+
         execute(decode(fetch()));
     }
 
@@ -275,20 +286,8 @@ public final class Cpu {
                 v[0xF] = f ? 1 : 0;
             }
             case WAIT_UNTIL_PRESSED -> {
-                int pressed = -1;
-                for (int j = 0; j < keys.length; j++) {
-                    if (keys[j]) {
-                        pressed = j;
-                        break;
-                    }
-                }
-
-                if (pressed >= 0) {
-                    v[x] = pressed;
-                } else {
-                    // keep looping
-                    pc -= 2;
-                }
+                keyWaitRegister = x;
+                keyWait.start();
             }
             default -> throw new IllegalStateException("unsupported operation: " + inst.operation());
         }
