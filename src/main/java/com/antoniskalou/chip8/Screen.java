@@ -29,9 +29,9 @@ public final class Screen {
             final int pixels = memory.readU8(i + yLine);
             for (int xLine = 0; xLine < 8; xLine++) {
                 if ((pixels & (0b1000_0000 >> xLine)) != 0) {
-                    final int x1 = (x + xLine) % WIDTH;
-                    final int y1 = (y + yLine) % HEIGHT;
-                    final int idx = x1 + WIDTH * y1;
+                    final int px = (x + xLine) % WIDTH;
+                    final int py = (y + yLine) % HEIGHT;
+                    final int idx = px + WIDTH * py;
 
                     fFlag |= buffer[idx];
                     buffer[idx] ^= true;

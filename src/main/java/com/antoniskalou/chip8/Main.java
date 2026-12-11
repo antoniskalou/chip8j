@@ -6,9 +6,9 @@ import java.util.concurrent.TimeUnit;
 
 public final class Main {
     private static final int TARGET_FPS = 60;
-    private static final int TARGET_MHZ = 540;
+    private static final int TARGET_HZ = 700;
 
-    private static final int CYCLES_PER_REFRESH = TARGET_MHZ / TARGET_FPS;
+    private static final int CYCLES_PER_REFRESH = TARGET_HZ / TARGET_FPS;
     private static final float REFRESH_PER_SECOND = 1.f / TARGET_FPS;
     private static final long REFRESH_PER_NANO =
             (long) (REFRESH_PER_SECOND * TimeUnit.SECONDS.toNanos(1));

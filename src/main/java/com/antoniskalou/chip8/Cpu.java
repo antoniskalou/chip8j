@@ -249,7 +249,7 @@ public final class Cpu {
                 }
             }
             case JUMP -> pc = n;
-            case JUMP_V0 -> pc = n + v[0x0];
+            case JUMP_V0 -> pc = n + (v[0] & 0xFF);
             case CALL -> {
                 sp += 2;
                 memory.writeU16(sp, pc);
@@ -265,11 +265,13 @@ public final class Cpu {
                 for (int j = 0; j <= x; j++) {
                     v[j] = memory.readU8(i + j);
                 }
+                i += x + 1;
             }
             case STORE -> {
                 for (int j = 0; j <= x; j++) {
                     memory.writeU8(i + j, v[j]);
                 }
+                i += x + 1;
             }
             case RANDOM -> v[x] = random.nextInt(256) & n;
             case DRAW -> {
