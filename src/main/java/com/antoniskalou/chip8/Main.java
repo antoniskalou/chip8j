@@ -4,8 +4,23 @@ import org.jline.utils.NonBlockingReader;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.concurrent.TimeUnit;
 
 public final class Main {
+    private static final int TARGET_FPS = 60;
+    private static final int TARGET_MHZ = 540;
+
+    private static final int CYCLES_PER_REFRESH = TARGET_MHZ / TARGET_FPS;
+    private static final float REFRESH_PER_SECOND = 1.f / TARGET_FPS;
+    private static final long REFRESH_PER_NANO =
+            (long) (REFRESH_PER_SECOND * TimeUnit.SECONDS.toNanos(1));
+
+    private static long timed(Runnable f) {
+        long start = System.nanoTime();
+        f.run();
+        return System.nanoTime() - start;
+    }
+
     static void main(String[] args) {
         var opts = parseOptions(args);
 
@@ -39,10 +54,16 @@ public final class Main {
         boolean shouldExit = false;
         while (!shouldExit) {
             shouldExit = handleInput(console, cpu);
+
             cpu.tickTimers();
-            cpu.tick();
+            var elapsed = timed(() -> {
+                for (int i = 0; i < CYCLES_PER_REFRESH; i++) {
+                    cpu.tick();
+                }
+            });
+
             console.render(screen);
-            waitForNextTick();
+            waitForNextTick(elapsed);
         }
 
         try {
@@ -91,9 +112,10 @@ public final class Main {
         return false;
     }
 
-    private static void waitForNextTick() {
+    private static void waitForNextTick(long elapsed) {
+        final long remaining = REFRESH_PER_NANO - elapsed;
         try {
-            Thread.sleep(20);
+            Thread.sleep(TimeUnit.NANOSECONDS.toMillis(remaining));
         } catch (InterruptedException e) {
             throw new RuntimeException(e);
         }
