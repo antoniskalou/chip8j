@@ -1,6 +1,7 @@
 package com.antoniskalou.chip8;
 
 import com.antoniskalou.chip8.cpu.Cpu;
+import joptsimple.OptionParser;
 
 import javax.sound.sampled.LineUnavailableException;
 import java.io.IOException;
@@ -118,35 +119,27 @@ public final class Main {
     }
 
     private static Options parseOptions(String[] args) {
-        if (args.length < 1) {
-            usage();
+        var parser = new OptionParser();
+        parser.accepts("classic-mode", "Enable the \"classic\" mode sprite sheet");
+        var backgroundOpt = parser.accepts("background",
+                "Set the background color (e.g. 00ff00)"
+        ).withOptionalArg().ofType(String.class);
+        var foregroundOpt = parser.accepts("foreground",
+                "Set the foreground color (e.g. 00ff00)"
+        ).withOptionalArg().ofType(String.class);
+
+        var pathOrUrlArg = parser.nonOptions("path-or-url").ofType(String.class);
+        var options = parser.parse(args);
+        if (options.nonOptionArguments().size() != 1) {
+            usage(parser);
         }
 
-        boolean isClassicMode = false;
-        String pathOrUrl = null;
-
-        for (var arg : args) {
-            switch (arg) {
-                case "--classic-mode" -> isClassicMode = true;
-                default -> {
-                    if (arg.startsWith("-")) {
-                        usage("Unknown option: " + arg);
-                    }
-
-                    if (pathOrUrl != null) {
-                        usage("Unexpected argument: " + arg);
-                    }
-
-                    pathOrUrl = arg;
-                }
-            }
-        }
-
-        if (pathOrUrl == null) {
-            usage();
-        }
-
-        return new Options(pathOrUrl, isClassicMode);
+        return new Options(
+                options.valueOf(pathOrUrlArg),
+                options.valueOf(backgroundOpt),
+                options.valueOf(foregroundOpt),
+                options.has("classic-mode")
+        );
     }
 
     private static void error(final Throwable error) {
@@ -154,19 +147,20 @@ public final class Main {
         System.exit(2);
     }
 
-    private static void usage(String msg) {
-        System.err.println(msg);
-        System.err.println();
-        usage();
+    private static void usage(OptionParser parser) {
+        try {
+            parser.printHelpOn(System.err);
+            System.exit(1);
+        } catch (IOException e) {
+            error(e);
+        }
     }
 
-    private static void usage() {
-        System.err.println("Usage: chip8.jar [options] <path or URL>\n");
-        System.err.println("Options:");
-        System.err.println("  --classic-mode: enable the \"classic\" sprite sheet (for incompatible terminals)");
-        System.exit(1);
-    }
-
-    private record Options(String pathOrUrl, boolean isClassicMode) {
+    private record Options(
+            String pathOrUrl,
+            String backgroundColor,
+            String foregroundColor,
+            boolean isClassicMode
+    ) {
     }
 }

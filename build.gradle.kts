@@ -26,6 +26,8 @@ tasks.jar {
 dependencies {
     val jlineVersion = "4.7.1"
 
+    // arg parsing
+    implementation("net.sf.jopt-simple:jopt-simple:5.0.4")
     // terminal key handling
     implementation("org.jline:jline-terminal:$jlineVersion")
     implementation("org.jline:jline-terminal-ffm:$jlineVersion")

@@ -3,6 +3,8 @@ package com.antoniskalou.chip8;
 import org.jline.terminal.Attributes;
 import org.jline.terminal.Terminal;
 import org.jline.terminal.TerminalBuilder;
+import org.jline.utils.AttributedStringBuilder;
+import org.jline.utils.AttributedStyle;
 import org.jline.utils.NonBlockingReader;
 
 import java.io.IOException;
@@ -16,18 +18,21 @@ public class Console implements AutoCloseable {
     private static final String CONSOLE_HOME = "\033[H";
 
     public final boolean isClassicMode;
+    public final AttributedStyle foregroundColor = AttributedStyle.DEFAULT.foregroundRgb(0x00FF00);
+
     private final Terminal terminal;
     private final Attributes originalAttributes;
     private final StringBuilder inputBuffer = new StringBuilder();
-    private final StringBuilder outputBuffer =
-            new StringBuilder(Screen.SIZE + Screen.HEIGHT);
+    private final AttributedStringBuilder outputBuffer =
+            new AttributedStringBuilder(Screen.SIZE + Screen.HEIGHT)
+                    .style(foregroundColor);
 
     public Console(boolean isClassicMode) throws IOException {
         this.isClassicMode = isClassicMode;
-        this.terminal = TerminalBuilder.builder()
+        terminal = TerminalBuilder.builder()
                 .system(true)
                 .build();
-        this.originalAttributes = terminal.enterRawMode();
+        originalAttributes = terminal.enterRawMode();
 
         boolean supported = terminal.setKittyKeyboardMode(
                 EnumSet.of(
@@ -63,7 +68,7 @@ public class Console implements AutoCloseable {
         }
 
         terminal.writer().print(CONSOLE_HOME);
-        terminal.writer().print(outputBuffer);
+        terminal.writer().print(outputBuffer.toAnsi());
         terminal.writer().print("\nPress ESC to quit");
         terminal.flush();
     }
