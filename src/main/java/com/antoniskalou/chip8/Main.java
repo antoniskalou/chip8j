@@ -1,7 +1,5 @@
 package com.antoniskalou.chip8;
 
-import org.jline.utils.NonBlockingReader;
-
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.concurrent.TimeUnit;
@@ -75,35 +73,35 @@ public final class Main {
 
     private static boolean handleInput(Console console, Cpu cpu) {
         try {
-            final int scancode = console.readKey();
-            if (scancode == 27 || scancode == 'Q') {
-                return true;
-            }
+            for (var event : console.readKeys()) {
+                int scancode = event.keyCode();
+                if (scancode == 27 || scancode == 'Q') {
+                    return true;
+                }
 
-            final int key = switch (scancode) {
-                case '1' -> 0x1;
-                case '2' -> 0x2;
-                case '3' -> 0x3;
-                case '4' -> 0xC;
-                case 'q' -> 0x4;
-                case 'w' -> 0x5;
-                case 'e' -> 0x6;
-                case 'r' -> 0xD;
-                case 'a' -> 0x7;
-                case 's' -> 0x8;
-                case 'd' -> 0x9;
-                case 'f' -> 0xE;
-                case 'z' -> 0xA;
-                case 'x' -> 0x0;
-                case 'c' -> 0xB;
-                case 'v' -> 0xF;
-                case NonBlockingReader.READ_EXPIRED -> -2;
-                default -> -1;
-            };
+                final int key = switch (scancode) {
+                    case '1' -> 0x1;
+                    case '2' -> 0x2;
+                    case '3' -> 0x3;
+                    case '4' -> 0xC;
+                    case 'q' -> 0x4;
+                    case 'w' -> 0x5;
+                    case 'e' -> 0x6;
+                    case 'r' -> 0xD;
+                    case 'a' -> 0x7;
+                    case 's' -> 0x8;
+                    case 'd' -> 0x9;
+                    case 'f' -> 0xE;
+                    case 'z' -> 0xA;
+                    case 'x' -> 0x0;
+                    case 'c' -> 0xB;
+                    case 'v' -> 0xF;
+                    default -> -1;
+                };
 
-            cpu.clearKeys();
-            if (key >= 0) {
-                cpu.pressKey(key, true);
+                if (key >= 0) {
+                    cpu.pressKey(key, event.isPressed());
+                }
             }
         } catch (IOException e) {
             error(e);

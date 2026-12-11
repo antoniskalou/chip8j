@@ -1,6 +1,5 @@
 package com.antoniskalou.chip8;
 
-import java.util.Arrays;
 import java.util.random.RandomGenerator;
 
 import static com.antoniskalou.chip8.Operation.*;
@@ -31,10 +30,6 @@ public final class Cpu {
         return new IllegalArgumentException(
                 "Invalid opcode: 0x%04X".formatted(opcode)
         );
-    }
-
-    public void clearKeys() {
-        Arrays.fill(keys, false);
     }
 
     public void pressKey(int key, boolean pressed) {

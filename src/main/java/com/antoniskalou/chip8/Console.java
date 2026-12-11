@@ -3,8 +3,12 @@ package com.antoniskalou.chip8;
 import org.jline.terminal.Attributes;
 import org.jline.terminal.Terminal;
 import org.jline.terminal.TerminalBuilder;
+import org.jline.utils.NonBlockingReader;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.List;
 
 public class Console implements AutoCloseable {
     private static final String CLEAR_SCREEN = "\033[H\033[2J";
@@ -14,8 +18,8 @@ public class Console implements AutoCloseable {
     public final boolean isClassicMode;
     private final Terminal terminal;
     private final Attributes originalAttributes;
-
-    private final StringBuilder sb =
+    private final StringBuilder inputBuffer = new StringBuilder();
+    private final StringBuilder outputBuffer =
             new StringBuilder(Screen.SIZE + Screen.HEIGHT);
 
     public Console(boolean isClassicMode) throws IOException {
@@ -23,6 +27,18 @@ public class Console implements AutoCloseable {
         this.terminal = TerminalBuilder.builder()
                 .system(true)
                 .build();
+
+        boolean supported = terminal.setKittyKeyboardMode(
+                EnumSet.of(
+                        Terminal.KittyKeyboardMode.ReportEvents,
+                        Terminal.KittyKeyboardMode.ReportAllKeys
+                )
+        );
+
+        if (!supported) {
+            throw new IllegalStateException("Terminal does not support Kitty keyboard protocol.");
+        }
+
         this.originalAttributes = terminal.enterRawMode();
     }
 
@@ -32,36 +48,115 @@ public class Console implements AutoCloseable {
     }
 
     public void render(Screen screen) {
-        sb.setLength(0);
+        outputBuffer.setLength(0);
 
         char sprite = isClassicMode ? '#' : '█';
         for (int i = 0; i < screen.size(); i++) {
-            sb.append(screen.pixelAt(i) ? sprite : ' ');
+            outputBuffer.append(screen.pixelAt(i) ? sprite : ' ');
 
             // move to next row if width reached
             if (i % Screen.WIDTH == Screen.WIDTH - 1) {
-                sb.append('\n');
+                outputBuffer.append('\n');
             }
         }
 
         terminal.writer().print(CONSOLE_HOME);
-        terminal.writer().print(sb);
+        terminal.writer().print(outputBuffer);
+        terminal.writer().print("\nPress ESC to quit");
         terminal.flush();
     }
 
-    public int readKey() throws IOException {
-        if (terminal.reader().ready()) {
-            return terminal.reader().read();
+    public List<KeyEvent> readKeys() throws IOException {
+        inputBuffer.setLength(0);
+
+        // drain all currently available input
+        while (terminal.reader().ready()) {
+            int ch = terminal.reader().read();
+
+            if (ch == NonBlockingReader.EOF) {
+                break;
+            }
+
+            inputBuffer.append((char) ch);
         }
 
-        return -1;
+        var events = new ArrayList<KeyEvent>();
+        while (true) {
+            int start = inputBuffer.indexOf("\033[");
+
+            if (start < 0) {
+                break;
+            } else if (start > 0) {
+                inputBuffer.delete(0, start);
+            }
+
+            int end = inputBuffer.indexOf("u", 2);
+            if (end < 0) {
+                break; // incomplete sequence; wait
+            }
+
+            var sequence = inputBuffer.substring(2, end);
+            inputBuffer.delete(0, end + 1);
+
+            var event = parseKittySequence(sequence);
+
+            if (event != null) {
+                events.add(event);
+            }
+        }
+
+        return events;
+    }
+
+    private KeyEvent parseKittySequence(String sequence) {
+        var fields = sequence.split(";", -1);
+
+        try {
+            // first field contains the unicode key code
+            int keyCode = Integer.parseInt(
+                    fields[0].split(":")[0]
+            );
+
+            // default to PRESS
+            int eventType = 1;
+
+            if (fields.length > 1) {
+                var modifiers = fields[1].split(":");
+
+                if (modifiers.length > 1) {
+                    eventType = Integer.parseInt(modifiers[1]);
+                }
+            }
+
+            var action = switch (eventType) {
+                case 1 -> KeyEvent.Action.PRESS;
+                case 2 -> KeyEvent.Action.REPEAT;
+                case 3 -> KeyEvent.Action.RELEASE;
+                default -> null;
+            };
+
+            return action == null ? null : new KeyEvent(keyCode, action);
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 
     @Override
     public void close() throws IOException {
+        terminal.resetKittyKeyboardMode();
         terminal.setAttributes(originalAttributes);
         terminal.writer().print(CLEAR_SCREEN);
         terminal.flush();
         terminal.close();
+    }
+
+    public record KeyEvent(int keyCode, Action action) {
+        public boolean isPressed() {
+            return action != Action.RELEASE;
+        }
+
+        public enum Action {
+            PRESS, REPEAT, RELEASE
+        }
     }
 }
