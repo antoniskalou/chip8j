@@ -1,7 +1,6 @@
 package com.antoniskalou.chip8;
 
 import java.io.IOException;
-import java.nio.file.Path;
 import java.util.concurrent.TimeUnit;
 
 public final class Main {
@@ -24,7 +23,7 @@ public final class Main {
 
         final byte[] rom;
         try {
-            rom = Rom.load(opts.path);
+            rom = Rom.load(opts.pathOrUrl);
         } catch (IOException e) {
             error(e);
             return;
@@ -114,7 +113,7 @@ public final class Main {
         }
 
         boolean isClassicMode = false;
-        String path = null;
+        String pathOrUrl = null;
 
         for (var arg : args) {
             switch (arg) {
@@ -124,20 +123,20 @@ public final class Main {
                         usage("Unknown option: " + arg);
                     }
 
-                    if (path != null) {
+                    if (pathOrUrl != null) {
                         usage("Unexpected argument: " + arg);
                     }
 
-                    path = arg;
+                    pathOrUrl = arg;
                 }
             }
         }
 
-        if (path == null) {
+        if (pathOrUrl == null) {
             usage();
         }
 
-        return new Options(Path.of(path), isClassicMode);
+        return new Options(pathOrUrl, isClassicMode);
     }
 
     private static void error(final Throwable error) {
@@ -152,12 +151,12 @@ public final class Main {
     }
 
     private static void usage() {
-        System.err.println("Usage: chip8.jar [options] <rom path>\n");
+        System.err.println("Usage: chip8.jar [options] <path or URL>\n");
         System.err.println("Options:");
         System.err.println("  --classic-mode: enable the \"classic\" sprite sheet (for incompatible terminals)");
         System.exit(1);
     }
 
-    private record Options(Path path, boolean isClassicMode) {
+    private record Options(String pathOrUrl, boolean isClassicMode) {
     }
 }
