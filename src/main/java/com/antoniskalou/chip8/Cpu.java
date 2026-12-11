@@ -21,8 +21,6 @@ public final class Cpu {
     private int sp = 0xFA0;
     private int dt = 0;
     private int st = 0;
-    // the register that was used to wait for key
-    private int keyWaitRegister = -1;
 
     public Cpu(Memory memory, Screen screen) {
         this.memory = memory;
@@ -39,8 +37,7 @@ public final class Cpu {
         assert (key >= 0 && key < NUM_KEYS);
 
         keys[key] = pressed;
-        keyWait.onKeyEvent(key, pressed)
-                .ifPresent(value -> v[keyWaitRegister] = value);
+        keyWait.onKeyEvent(key, pressed);
     }
 
     public boolean isSoundPlaying() {
@@ -285,10 +282,7 @@ public final class Cpu {
                 boolean f = screen.draw(memory, i, dx, dy, n);
                 v[0xF] = f ? 1 : 0;
             }
-            case WAIT_UNTIL_PRESSED -> {
-                keyWaitRegister = x;
-                keyWait.start();
-            }
+            case WAIT_UNTIL_PRESSED -> keyWait.start(key -> v[x] = key);
             default -> throw new IllegalStateException("unsupported operation: " + inst.operation());
         }
     }
