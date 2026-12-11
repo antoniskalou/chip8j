@@ -26,14 +26,13 @@ public final class Main {
         System.out.println(memory);
 
         final var screen = new Screen();
-        screen.draw(memory, 1, 0, 0, 1);
+        final var console = new ConsoleRenderer(System.out, false);
 
         final var cpu = new Cpu(memory, screen);
-
-        clearConsole();
+        console.clear();
         while (true) {
             cpu.tick();
-            renderScreen(screen, false);
+            console.render(screen);
             waitForNextTick();
         }
     }
@@ -44,34 +43,6 @@ public final class Main {
         } catch (InterruptedException e) {
             throw new RuntimeException(e);
         }
-    }
-
-    private static void renderScreen(Screen screen, boolean classicMode) {
-        var buffer = screen.buffer();
-        var sb = new StringBuilder();
-        for (int i = 0; i < buffer.length; i++) {
-            // fixme: breaks on gradle, allow configuring
-            char sprite = classicMode ? '#' : '█';
-            sb.append(buffer[i] ? sprite : ' ');
-//            sb.append(buffer[i] ? '#' : ' ');
-
-            // move to next row if width reached
-            if (i % Screen.WIDTH == Screen.WIDTH - 1) {
-                sb.append('\n');
-            }
-        }
-        renderConsole(sb.toString());
-    }
-
-    private static void renderConsole(String string) {
-        System.out.print("\033[H"); // move cursor to top-left
-        System.out.println(string);
-        System.out.flush();
-    }
-
-    private static void clearConsole() {
-        System.out.println("\033[H\033[2J");
-        System.out.flush();
     }
 
     private static void error(final Throwable error) {
