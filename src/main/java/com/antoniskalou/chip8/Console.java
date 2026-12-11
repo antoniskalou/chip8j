@@ -27,6 +27,7 @@ public class Console implements AutoCloseable {
         this.terminal = TerminalBuilder.builder()
                 .system(true)
                 .build();
+        this.originalAttributes = terminal.enterRawMode();
 
         boolean supported = terminal.setKittyKeyboardMode(
                 EnumSet.of(
@@ -36,10 +37,11 @@ public class Console implements AutoCloseable {
         );
 
         if (!supported) {
+            terminal.setAttributes(originalAttributes);
+            terminal.close();
             throw new IllegalStateException("Terminal does not support Kitty keyboard protocol.");
         }
 
-        this.originalAttributes = terminal.enterRawMode();
     }
 
     public void clear() {
@@ -67,8 +69,6 @@ public class Console implements AutoCloseable {
     }
 
     public List<KeyEvent> readKeys() throws IOException {
-        inputBuffer.setLength(0);
-
         // drain all currently available input
         while (terminal.reader().ready()) {
             int ch = terminal.reader().read();
@@ -85,21 +85,49 @@ public class Console implements AutoCloseable {
             int start = inputBuffer.indexOf("\033[");
 
             if (start < 0) {
+                boolean trailingEsc = !inputBuffer.isEmpty() &&
+                        inputBuffer.charAt(inputBuffer.length() - 1) == '\033';
+                inputBuffer.setLength(0);
+
+                if (trailingEsc) {
+                    inputBuffer.append('\033');
+                }
+
                 break;
-            } else if (start > 0) {
+            }
+
+            // discard anything before the next CSI sequence
+            if (start > 0) {
                 inputBuffer.delete(0, start);
             }
 
-            int end = inputBuffer.indexOf("u", 2);
-            if (end < 0) {
-                break; // incomplete sequence; wait
+            // find the CSI sequence terminator
+            int end = -1;
+            for (int i = 2; i < inputBuffer.length(); i++) {
+                char c = inputBuffer.charAt(i);
+
+                if (c >= 0x40 && c <= 0x7E) {
+                    end = i;
+                    break;
+                }
             }
 
+            if (end < 0) {
+                break; // incomplete sequence, need more input
+            }
+
+            char terminator = inputBuffer.charAt(end);
             var sequence = inputBuffer.substring(2, end);
+
+            // consume entire CSI sequence
             inputBuffer.delete(0, end + 1);
 
-            var event = parseKittySequence(sequence);
+            // we only care about Kitty keyboard events (CSI ... u)
+            if (terminator != 'u') {
+                continue;
+            }
 
+            var event = parseKittySequence(sequence);
             if (event != null) {
                 events.add(event);
             }
