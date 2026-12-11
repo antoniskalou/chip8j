@@ -25,19 +25,32 @@ public final class Screen {
 
     public boolean draw(Memory memory, int i, int x, int y, int rows) {
         boolean fFlag = false;
-        for (int yLine = 0; yLine < rows; yLine++) {
-            final int pixels = memory.readU8(i + yLine);
-            for (int xLine = 0; xLine < 8; xLine++) {
-                if ((pixels & (0b1000_0000 >> xLine)) != 0) {
-                    final int px = (x + xLine) % WIDTH;
-                    final int py = (y + yLine) % HEIGHT;
-                    final int idx = px + WIDTH * py;
+        
+        x %= WIDTH;
+        y %= HEIGHT;
 
-                    fFlag |= buffer[idx];
-                    buffer[idx] ^= true;
+        for (int yLine = 0; yLine < rows; yLine++) {
+            int pixels = memory.readU8(i + yLine);
+
+            for (int xLine = 0; xLine < 8; xLine++) {
+                if ((pixels & (0b1000_0000 >> xLine)) == 0) {
+                    continue;
                 }
+
+                int px = (x + xLine);
+                int py = (y + yLine);
+
+                if (px >= WIDTH || py >= HEIGHT) {
+                    continue;
+                }
+
+                int idx = px + WIDTH * py;
+
+                fFlag |= buffer[idx];
+                buffer[idx] ^= true;
             }
         }
+
         return fFlag;
     }
 
