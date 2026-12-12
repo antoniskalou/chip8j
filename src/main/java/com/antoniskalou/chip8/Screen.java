@@ -23,9 +23,14 @@ public final class Screen {
         return buffer[index];
     }
 
+    public boolean pixelAt(int x, int y) {
+        var index = x + WIDTH * y;
+        return pixelAt(index);
+    }
+
     public boolean draw(Memory memory, int i, int x, int y, int rows) {
         boolean fFlag = false;
-        
+
         x %= WIDTH;
         y %= HEIGHT;
 
