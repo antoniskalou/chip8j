@@ -378,7 +378,7 @@ This project is licensed under the GNU Affero General Public License v3.0 or
 later (AGPL-3.0-or-later). See the [LICENSE](LICENSE) file for the full
 license text.
 
-[1]: https://blessed.readthedocs.io/en/latest/keyboard_kitty.html
+[1]: https://sw.kovidgoyal.net/kitty/keyboard-protocol/
 [2]: https://github.com/kripod/chip8-roms/
 [3]: https://github.com/Timendus/chip8-test-suite
 [4]: https://github.com/Timendus/chip8-test-suite#the-test
