@@ -19,16 +19,14 @@ public final class Cpu {
     private final DisplayWait displayWait = new DisplayWait();
 
     private final RandomGenerator random = RandomGenerator.getDefault();
-
+    // why do this? optimization! we profiled and concluded that creating a new
+    // immutable Instruction on each tick() was creating a lot of garbage.
+    private final Instruction currentInstruction = new Instruction();
     private int i = 0;
     private int pc = 0x200;
     private int sp = 0xFA0;
     private int dt = 0;
     private int st = 0;
-
-    // why do this? optimization! we profiled and concluded that creating a new
-    // immutable Instruction on each tick() was creating a lot of garbage.
-    private Instruction currentInstruction = new Instruction();
 
     public Cpu(Memory memory, Screen screen) {
         this.memory = memory;
@@ -68,7 +66,7 @@ public final class Cpu {
             return;
         }
 
-        decode(fetch());
+        decodeInto(fetch());
 
         // pause execution if DRAW is requested and display can't be acquired
         if (currentInstruction.operation == DRAW && !displayWait.tryAcquire()) {
@@ -94,14 +92,13 @@ public final class Cpu {
         pc += 2;
     }
 
-    private void decode(int opcode) {
-        int[] n = ByteUtil.u16ToNibbles(opcode);
+    private void decodeInto(int opcode) {
+        final int type = opcode >>> 12;
+        final int x = (opcode >>> 8) & 0xF;
+        final int y = (opcode >>> 4) & 0xF;
+        final int z = opcode & 0xF;
 
-        final int x = n[1];
-        final int y = n[2];
-        final int z = n[3];
-
-        Operation operation = switch (n[0]) {
+        Operation operation = switch (type) {
             case 0x0 -> switch (opcode) {
                 case 0x00E0 -> CLEAR;
                 case 0x00EE -> RETURN;
@@ -166,10 +163,10 @@ public final class Cpu {
             default -> throw invalidOpcode(opcode);
         };
 
-        int operand = switch (n[0]) {
+        int operand = switch (type) {
             case 0x1, 0x2, 0xA, 0xB -> opcode & 0x0FFF;
             case 0xD -> z;
-            default -> ByteUtil.u8FromNibbles(y, z);
+            default -> ((y & 0xFF) << 4) | (z & 0xF);
         };
 
         currentInstruction.operation = operation;
@@ -192,7 +189,9 @@ public final class Cpu {
             case SET_VX_TO_VY -> v[x] = v[y];
             case SET_FONT -> i = v[x] * 5;
             case READ_DELAY -> v[x] = dt;
-            case ADD -> v[x] = ByteUtil.u8OverflowingAdd(v[x], n).value();
+            case ADD -> {
+                v[x] = (v[x] + n) & 0xFF;
+            }
             case ADD_TO_INDEX -> {
                 i += v[x];
                 if (i > 0x1000) {
@@ -200,19 +199,19 @@ public final class Cpu {
                 }
             }
             case ADD_VX_TO_VY -> {
-                var result = ByteUtil.u8OverflowingAdd(v[x], v[y]);
-                v[x] = result.value();
-                v[0xF] = result.overflowed() ? 1 : 0;
+                int sum = v[x] + v[y];
+                v[x] = sum & 0xFF;
+                v[0xF] = sum > 0xFF ? 1 : 0;
             }
             case SUBTRACT_VY_FROM_VX -> {
-                var result = ByteUtil.u8OverflowingSub(v[x], v[y]);
-                v[x] = result.value();
-                v[0xF] = result.overflowed() ? 0 : 1;
+                int diff = v[x] - v[y];
+                v[x] = diff & 0xFF;
+                v[0xF] = diff < 0 ? 0 : 1;
             }
             case SUBTRACT_VX_FROM_VY -> {
-                var result = ByteUtil.u8OverflowingSub(v[y], v[x]);
-                v[x] = result.value();
-                v[0xF] = result.overflowed() ? 0 : 1;
+                int diff = v[y] - v[x];
+                v[x] = diff & 0xFF;
+                v[0xF] = diff < 0 ? 0 : 1;
             }
             case SHIFT_RIGHT -> {
                 int value = v[y];
