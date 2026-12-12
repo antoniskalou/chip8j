@@ -5,6 +5,7 @@ import joptsimple.OptionParser;
 
 import javax.sound.sampled.LineUnavailableException;
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.concurrent.TimeUnit;
 
 public final class Main {
@@ -126,11 +127,19 @@ public final class Main {
 
     private static Options parseOptions(String[] args) {
         var parser = new OptionParser();
-        parser.accepts("ascii", "Only use ASCII characters and disable colours");
+        parser.accepts("ascii", "Only use ASCII characters for the sprites");
+        parser.acceptsAll(Arrays.asList("h", "help"), "Show this help page");
 
-        var pathOrUrlArg = parser.nonOptions("path-or-url").ofType(String.class);
+        var pathOrUrlArg = parser
+                .nonOptions("path-or-url")
+                .describedAs("A file path or a URL to a Chip8 ROM")
+                .ofType(String.class);
+
         var options = parser.parse(args);
         if (options.nonOptionArguments().size() != 1) {
+            usage(parser);
+        }
+        if (options.has("help")) {
             usage(parser);
         }
 
