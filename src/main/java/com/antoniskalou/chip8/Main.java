@@ -121,12 +121,6 @@ public final class Main {
     private static Options parseOptions(String[] args) {
         var parser = new OptionParser();
         parser.accepts("ascii", "Only use ASCII characters and disable colours");
-        var backgroundOpt = parser.accepts("background",
-                "Set the background color (e.g. 00ff00)"
-        ).withOptionalArg().ofType(String.class);
-        var foregroundOpt = parser.accepts("foreground",
-                "Set the foreground color (e.g. 00ff00)"
-        ).withOptionalArg().ofType(String.class);
 
         var pathOrUrlArg = parser.nonOptions("path-or-url").ofType(String.class);
         var options = parser.parse(args);
@@ -136,8 +130,6 @@ public final class Main {
 
         return new Options(
                 options.valueOf(pathOrUrlArg),
-                options.valueOf(backgroundOpt),
-                options.valueOf(foregroundOpt),
                 options.has("ascii")
         );
     }
@@ -156,11 +148,6 @@ public final class Main {
         }
     }
 
-    private record Options(
-            String pathOrUrl,
-            String backgroundColor,
-            String foregroundColor,
-            boolean asciiOnly
-    ) {
+    private record Options(String pathOrUrl, boolean asciiOnly) {
     }
 }
