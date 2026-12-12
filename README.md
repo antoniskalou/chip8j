@@ -132,7 +132,63 @@ The profile confirms that this removes allocations completely.
 
 ### CPU
 
-TODO
+#### Investigation
+
+The profiler also reported repeated allocations in `Cpu`, particularly in `Cpu::decode`, the method responsible for
+decoding instructions from the `Cpu` and passing them to `execute`.
+
+This was easy to figure out, we're calling this in a tight loop and its allocating an `Instruction` on each call:
+
+```java
+// Main.java
+public static void main(String[] args) {
+    // code simplified for demonstration...
+    while (true) {
+        // tight loop within a tight loop
+        for (int i = 0; i < CYCLES_PER_REFRESH; i++) {
+            cpu.tick();
+        }
+    }
+}
+
+// Cpu.java
+public void tick() {
+    execute(decode(fetch()));
+}
+
+private Instruction decode(int opcode) {
+    // omitted...
+
+    return new Instruction(
+            operation,
+            x,
+            y,
+            operand
+    );
+}
+```
+
+When the system was prototyped, this use of a record was deemed as acceptable, since it improved code clarity, but since
+we want to reduce memory usage as much as possible, we're forced to make our code less clean and more "what the computer
+wants".
+
+The simplest "fix" is to "cache" `Instruction` and only allocate it once on class initialization:
+
+```java
+private final Instruction currentInstruction = new Instruction();
+
+private void decode(int opcode) {
+    // omitted...
+
+    currentInstruction.operation = operation;
+    currentInstruction.x = x;
+    currentInstruction.y = y;
+    currentInstruction.n = operand;
+}
+```
+
+Now the callers of decode still get an `Instruction` to work with, so I don't have to change the rest of the API, but I
+also avoid the allocation (while slightly making the code worse by introducing class-wide mutation).
 
 ## License
 
