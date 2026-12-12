@@ -47,6 +47,14 @@ use the `--ascii` flag.
 java -jar chip8.jar --ascii <path or URL>
 ```
 
+### Tuning GC & memory usage
+
+I like to run this program with the SerialGC and a limited amount of heap space.
+
+```bash
+java -XX:+UseSerialGC -Xms32M -Xmx128M -jar chip8.jar <path or URL>
+```
+
 ## Optimization
 
 The first step to optimization is always profiling. The Java Flight Recorder was used to profile memory allocations

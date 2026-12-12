@@ -13,6 +13,14 @@ repositories {
 
 application {
     mainClass = "com.antoniskalou.chip8.Main"
+
+    // use SerialGC and limited max memory. SerialGC should work better
+    // for our workloads.
+    applicationDefaultJvmArgs = listOf(
+        "-XX:+UseSerialGC",
+        "-Xms32M",
+        "-Xmx128M"
+    )
 }
 
 tasks.jar {
