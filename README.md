@@ -283,6 +283,95 @@ private void execute(Instruction inst) {
 }
 ```
 
+### Buzzer
+
+This is a slightly different form of profiling/optimization, as it's concerned with CPU usage rather than memory
+allocations, but similar principles apply.
+
+#### Investigation
+
+While investigating the above memory issues, I noticed the CPU usage was rather high for what we were doing (averaging ~
+13%). This was due to the audio thread (for the `Buzzer`) running continuously, even when no audio was being played.
+
+The issue was originating in the `buzzer-audio` thread, specifically `Buzzer::play`.
+
+```java
+// runs on buzzer-audio thread
+private void play() {
+    line.start();
+
+    byte[] buffer = new byte[512];
+    // keeps running with no pause...
+    while (running) {
+        if (playing) {
+            for (int i = 0; i < buffer.length; i++) {
+                buffer[i] = (byte) ((i % 100 < 50) ? 100 : -100);
+            }
+
+            line.write(buffer, 0, buffer.length);
+        } else {
+            line.flush();
+        }
+    }
+
+    line.stop();
+    line.close();
+}
+```
+
+The loop above keeps running without pausing, filling the line buffer with audio, even when there is currently nothing
+playing.
+
+You might be thinking, "just add a `Thread.sleep` and you're good". That won't work because:
+
+1. The audio thread needs to be low-latency, the caller can not wait even a millisecond before playback begins.
+2. How long should we sleep for? How long is too long and how short is too short?
+
+#### Solution
+
+The solution is instead to "park" the thread when it is currently paused, meaning it is no longer active and is waiting
+to be "unparked" by another thread, consuming no CPU cycles.
+
+```java
+// runs on buzzer-audio thread
+private void play() {
+    line.start();
+
+    byte[] buffer = new byte[512];
+    while (running) {
+        while (!playing && running) {
+            line.flush();
+            LockSupport.park();
+        }
+
+        for (int i = 0; i < buffer.length; i++) {
+            buffer[i] = (byte) ((i % 100 < 50) ? 100 : -100);
+        }
+
+        line.write(buffer, 0, buffer.length);
+    }
+
+    line.stop();
+    line.close();
+}
+
+public void start() {
+    playing = true;
+    LockSupport.unpark(audioThread);
+}
+
+public void stop() {
+    // thread will park itself when ready
+    playing = false;
+}
+```
+
+Now when no audio is being played, the thread is parked and woken up again when we call `Buzzer::start`. This reduced
+CPU usage from an average of ~13% to ~0.5%. This is a significant 26x reduction in resource usage!
+
+Note also how I avoid flushing every loop in the second version, I only flush when the thread is being parked. This also
+improves performance slightly.
+
 ## License
 
 This project is licensed under the GNU Affero General Public License v3.0 or

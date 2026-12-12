@@ -4,6 +4,7 @@ import javax.sound.sampled.AudioFormat;
 import javax.sound.sampled.AudioSystem;
 import javax.sound.sampled.LineUnavailableException;
 import javax.sound.sampled.SourceDataLine;
+import java.util.concurrent.locks.LockSupport;
 
 public class Buzzer implements AutoCloseable {
     private static final float SAMPLE_RATE = 44100;
@@ -33,15 +34,17 @@ public class Buzzer implements AutoCloseable {
 
         byte[] buffer = new byte[512];
         while (running) {
-            if (playing) {
-                for (int i = 0; i < buffer.length; i++) {
-                    buffer[i] = (byte) ((i % 100 < 50) ? 100 : -100);
-                }
-
-                line.write(buffer, 0, buffer.length);
-            } else {
+            // park thread if we're not outputting anything
+            while (!playing && running) {
                 line.flush();
+                LockSupport.park();
             }
+
+            for (int i = 0; i < buffer.length; i++) {
+                buffer[i] = (byte) ((i % 100 < 50) ? 100 : -100);
+            }
+
+            line.write(buffer, 0, buffer.length);
         }
 
         line.stop();
@@ -50,6 +53,7 @@ public class Buzzer implements AutoCloseable {
 
     public void start() {
         playing = true;
+        LockSupport.unpark(audioThread);
     }
 
     public void stop() {
@@ -59,6 +63,7 @@ public class Buzzer implements AutoCloseable {
     @Override
     public void close() {
         running = false;
+        LockSupport.unpark(audioThread);
 
         try {
             audioThread.join();
