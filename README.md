@@ -1,6 +1,8 @@
 # chip8j
 
-A Chip8 Virtual Machine written in Java.
+A terminal-based Chip8 Virtual Machine written in Java.
+
+![demo.png](demo.png)
 
 ## Project Goal
 
@@ -15,12 +17,17 @@ a little inelegant, but this is primarily in attempt to reduce memory allocation
 
 - Passes all the tests of [chip8-test-suite][3], including the [quirks test][4]
   for the original chip8 implementation.
+- Does not use a rendering window, only terminal output.
 - SUPER-CHIP and XO-CHIP are not supported.
 
 ## Requirements
 
 - Java 25
 - A [kitty protocol][1] compatible terminal
+
+## Downloads
+
+See the [Releases][5] page for downloads.
 
 ## Usage
 
@@ -53,3 +60,4 @@ license text.
 [2]: https://github.com/kripod/chip8-roms/
 [3]: https://github.com/Timendus/chip8-test-suite
 [4]: https://github.com/Timendus/chip8-test-suite#the-test
+[5]: https://github.com/antoniskalou/chip8j/releases/latest
