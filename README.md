@@ -190,6 +190,91 @@ private void decode(int opcode) {
 Now the callers of decode still get an `Instruction` to work with, so I don't have to change the rest of the API, but I
 also avoid the allocation (while slightly making the code worse by introducing class-wide mutation).
 
+### ByteUtil
+
+`ByteUtil` was a collection of utils for dealing with bytes, particularly for dealing with nibbles and u8/u16 values. As
+above, this was a handy API, but it also made unnecessary allocations.
+
+#### Investigation
+
+```java
+// ByteUtil.java
+public static int[] u16ToNibbles(int value) {
+    return new int[]{
+            (value >>> 12) & 0xF,
+            (value >>> 8) & 0xF,
+            (value >>> 4) & 0xF,
+            value & 0xF,
+    };
+}
+
+public static OverflowResult u8OverflowingAdd(int x, int y) {
+    // omitted...
+}
+
+public record OverflowResult(int value, boolean overflowed) {
+}
+
+// Cpu.java
+private void decode(int opcode) {
+    // allocates a new array
+    int[] n = ByteUtil.u16ToNibbles(opcode);
+    final int x = n[1];
+    final int y = n[2];
+    final int z = n[3];
+
+    // ...
+}
+
+private void execute(Instruction inst) {
+    // ...
+
+    switch (inst.operation) {
+        case ADD_VX_TO_VY -> {
+            // allocates and throws away on each call
+            var result = ByteUtil.u8OverflowingAdd(v[x], v[y]);
+            v[x] = result.value();
+            v[0xF] = result.overflowed() ? 1 : 0;
+        }
+        // ...
+    }
+
+    // ...
+}
+```
+
+#### Solution
+
+The solution here is rather simple, just inline the calls and remove the need for intermediate objects. This should be
+familiar by now,
+make the code worse for better performance.
+
+```java
+private void decode(int opcode) {
+    final int type = opcode >>> 12;
+    final int x = (opcode >>> 8) & 0xF;
+    final int y = (opcode >>> 4) & 0xF;
+    final int z = opcode & 0xF;
+
+    // ...
+}
+
+private void execute(Instruction inst) {
+    // ...
+
+    switch (inst.operation) {
+        case ADD_VX_TO_VY -> {
+            int sum = v[x] + v[y];
+            v[x] = sum & 0xFF;
+            v[0xF] = sum > 0xFF ? 1 : 0;
+        }
+        // ...
+    }
+
+    // ...
+}
+```
+
 ## License
 
 This project is licensed under the GNU Affero General Public License v3.0 or
