@@ -111,6 +111,12 @@ public final class Main {
 
     private static void waitForNextTick(long elapsed) {
         final long remaining = REFRESH_PER_NANO - elapsed;
+        if (remaining < 0) {
+            // sometimes if the process pauses for too long, remaining becomes
+            // negative. In this case, it's safe to skip.
+            return;
+        }
+
         try {
             Thread.sleep(TimeUnit.NANOSECONDS.toMillis(remaining));
         } catch (InterruptedException e) {
