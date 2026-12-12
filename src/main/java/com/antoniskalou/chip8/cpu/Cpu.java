@@ -26,6 +26,10 @@ public final class Cpu {
     private int dt = 0;
     private int st = 0;
 
+    // why do this? optimization! we profiled and concluded that creating a new
+    // immutable Instruction on each tick() was creating a lot of garbage.
+    private Instruction currentInstruction = new Instruction();
+
     public Cpu(Memory memory, Screen screen) {
         this.memory = memory;
         this.screen = screen;
@@ -64,15 +68,15 @@ public final class Cpu {
             return;
         }
 
-        var inst = decode(fetch());
+        decode(fetch());
 
         // pause execution if DRAW is requested and display can't be acquired
-        if (inst.operation() == DRAW && !displayWait.tryAcquire()) {
-            displayWait.waitFor(inst);
+        if (currentInstruction.operation == DRAW && !displayWait.tryAcquire()) {
+            displayWait.waitFor(currentInstruction);
             return;
         }
 
-        execute(inst);
+        execute(currentInstruction);
     }
 
     public void tickTimers() {
@@ -90,7 +94,7 @@ public final class Cpu {
         pc += 2;
     }
 
-    private Instruction decode(int opcode) {
+    private void decode(int opcode) {
         int[] n = ByteUtil.u16ToNibbles(opcode);
 
         final int x = n[1];
@@ -168,20 +172,18 @@ public final class Cpu {
             default -> ByteUtil.u8FromNibbles(y, z);
         };
 
-        return new Instruction(
-                operation,
-                x,
-                y,
-                operand
-        );
+        currentInstruction.operation = operation;
+        currentInstruction.x = x;
+        currentInstruction.y = y;
+        currentInstruction.n = operand;
     }
 
     private void execute(Instruction inst) {
-        final int x = inst.x();
-        final int y = inst.y();
-        final int n = inst.n();
+        final int x = inst.x;
+        final int y = inst.y;
+        final int n = inst.n;
 
-        switch (inst.operation()) {
+        switch (inst.operation) {
             case CLEAR -> screen.clear();
             case SET -> v[x] = n;
             case SET_INDEX -> i = n;
@@ -307,7 +309,7 @@ public final class Cpu {
                 v[0xF] = f ? 1 : 0;
             }
             case WAIT_UNTIL_PRESSED -> keyWait.start(key -> v[x] = key);
-            default -> throw new IllegalStateException("unsupported operation: " + inst.operation());
+            default -> throw new IllegalStateException("unsupported operation: " + inst.operation);
         }
     }
 }

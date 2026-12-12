@@ -23,6 +23,7 @@ public class Buzzer implements AutoCloseable {
 
         // line belongs to audioThread from here on
         audioThread = new Thread(this::play);
+        audioThread.setName("buzzer-audio");
         audioThread.setDaemon(true);
         audioThread.start();
     }
