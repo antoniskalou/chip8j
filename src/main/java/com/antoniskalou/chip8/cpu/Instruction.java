@@ -14,5 +14,4 @@ final class Instruction {
                 "y=" + y + ", " +
                 "n=" + n + ']';
     }
-
 }
