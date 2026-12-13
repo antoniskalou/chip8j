@@ -1,10 +1,13 @@
 package com.antoniskalou.chip8;
 
+import com.antoniskalou.chip8.asm.Disassembler;
 import com.antoniskalou.chip8.cpu.Cpu;
 import joptsimple.OptionParser;
 
 import javax.sound.sampled.LineUnavailableException;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.concurrent.TimeUnit;
 
@@ -26,6 +29,32 @@ public final class Main {
     static void main(String[] args) {
         var opts = parseOptions(args);
 
+        if (opts.assemble) {
+            assemble(opts);
+        } else if (opts.disassemble) {
+            disassemble(opts);
+        } else {
+            run(opts);
+        }
+    }
+
+    private static void assemble(Options opts) {
+        error(new IllegalAccessException("unimplemented"));
+    }
+
+    private static void disassemble(Options opts) {
+        var inputPath = Path.of(opts.pathOrUrl); // fixme: may be a URL
+        var outputPath = Path.of(opts.outputPath);
+        try {
+            var bytes = Files.readAllBytes(inputPath);
+            var source = Disassembler.disassemble(bytes);
+            Files.writeString(outputPath, source);
+        } catch (IOException e) {
+            error(e);
+        }
+    }
+
+    private static void run(Options opts) {
         final byte[] rom;
         try {
             rom = Rom.load(opts.pathOrUrl);
@@ -128,7 +157,14 @@ public final class Main {
     private static Options parseOptions(String[] args) {
         var parser = new OptionParser();
         parser.accepts("ascii", "Only use ASCII characters for the sprites");
+        parser.acceptsAll(Arrays.asList("c", "assemble"), "Assemble a source file into a ROM (requires the -o flag)");
+        parser.acceptsAll(Arrays.asList("d", "disassemble"), "Disassemble ROM file (requires the -o flag)");
         parser.acceptsAll(Arrays.asList("h", "help"), "Show this help page");
+
+        var outputOpt = parser
+                .acceptsAll(Arrays.asList("o", "output"), "The output location of the assembler/disassembler")
+                .withOptionalArg()
+                .ofType(String.class);
 
         var pathOrUrlArg = parser
                 .nonOptions("path-or-url")
@@ -143,15 +179,32 @@ public final class Main {
             usage(parser);
         }
 
+        boolean assemble = options.has("assemble");
+        boolean disassemble = options.has("disassemble");
+        String output = options.valueOf(outputOpt);
+
+        if ((assemble || disassemble) && output == null) {
+            usage(parser, "--[dis]assemble requires the --output option");
+        }
+
         return new Options(
                 options.valueOf(pathOrUrlArg),
-                options.has("ascii")
+                options.has("ascii"),
+                assemble,
+                disassemble,
+                output
         );
     }
 
     private static void error(final Throwable error) {
         error.printStackTrace(System.err);
         System.exit(2);
+    }
+
+    private static void usage(OptionParser parser, String msg) {
+        System.err.println(msg);
+        System.err.println();
+        usage(parser);
     }
 
     private static void usage(OptionParser parser) {
@@ -163,6 +216,13 @@ public final class Main {
         }
     }
 
-    private record Options(String pathOrUrl, boolean asciiOnly) {
+    private record Options(
+            String pathOrUrl,
+            boolean asciiOnly,
+            boolean assemble,
+            boolean disassemble,
+            // nullable
+            String outputPath
+    ) {
     }
 }
