@@ -37,10 +37,10 @@ public enum Operation {
     WAIT_UNTIL_PRESSED,
     ;
 
-    public static Operation ofOpcode(int opcode) {
+    public static Operation ofOpcode(int opcode) throws InvalidOpcodeException {
         final int type = opcode >>> 12;
         final int z = opcode & 0xF;
-        
+
         return switch (type) {
             case 0x0 -> switch (opcode) {
                 case 0x00E0 -> CLEAR;
@@ -107,10 +107,8 @@ public enum Operation {
         };
     }
 
-    private static IllegalArgumentException invalidOpcode(int opcode) {
-        return new IllegalArgumentException(
-                "Invalid opcode: 0x%04X".formatted(opcode)
-        );
+    private static InvalidOpcodeException invalidOpcode(int opcode) {
+        return new InvalidOpcodeException(opcode);
     }
 
     public int toOpcode() {

@@ -32,7 +32,7 @@ public final class Instruction {
         this.n = n;
     }
 
-    public static Instruction decode(int opcode) {
+    public static Instruction decode(int opcode) throws InvalidOpcodeException {
         var inst = new Instruction();
         inst.decodeInto(opcode);
         return inst;
@@ -47,7 +47,7 @@ public final class Instruction {
                 "n=" + n + ']';
     }
 
-    void decodeInto(int opcode) {
+    void decodeInto(int opcode) throws InvalidOpcodeException {
         operation = Operation.ofOpcode(opcode);
         x = (opcode >>> 8) & 0xF;
         y = (opcode >>> 4) & 0xF;

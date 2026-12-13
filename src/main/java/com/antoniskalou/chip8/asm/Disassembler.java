@@ -1,6 +1,7 @@
 package com.antoniskalou.chip8.asm;
 
 import com.antoniskalou.chip8.cpu.Instruction;
+import com.antoniskalou.chip8.cpu.InvalidOpcodeException;
 
 import java.util.ArrayList;
 
@@ -17,8 +18,16 @@ public class Disassembler {
         final var lines = new ArrayList<String>(source.length / 2);
         for (int i = 0; i < source.length; i += 2) {
             int opcode = ((source[i] & 0xFF) << 8) | (source[i + 1] & 0xFF);
-            var inst = Instruction.decode(opcode);
-            lines.add(instructionToString(inst));
+            try {
+                var inst = Instruction.decode(opcode);
+                lines.add(instructionToString(inst));
+            } catch (InvalidOpcodeException e) {
+                // invalid instruction, probably a data block, lets finish here...
+                //
+                // there is a version of this that actually steps through the
+                // code with the CPU to detect "end of program".
+                break;
+            }
         }
         return String.join("\n", lines);
     }
