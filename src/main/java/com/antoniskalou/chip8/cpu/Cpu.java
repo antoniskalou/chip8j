@@ -21,7 +21,7 @@ public final class Cpu {
     private final RandomGenerator random = RandomGenerator.getDefault();
     // why do this? optimization! we profiled and concluded that creating a new
     // immutable Instruction on each tick() was creating a lot of garbage.
-    private final Instruction currentInstruction = new Instruction();
+    private final Instruction currentInstruction = Instruction.of(Operation.CLEAR);
     private int i = 0;
     private int pc = 0x200;
     private int sp = 0xFA0;
@@ -67,7 +67,7 @@ public final class Cpu {
         }
 
         // pause execution if DRAW is requested and display can't be acquired
-        if (currentInstruction.operation == DRAW && !displayWait.tryAcquire()) {
+        if (currentInstruction.op() == DRAW && !displayWait.tryAcquire()) {
             displayWait.waitFor(currentInstruction);
             return;
         }
@@ -91,20 +91,19 @@ public final class Cpu {
     }
 
     private void execute(Instruction inst) {
-        final int x = inst.x;
-        final int y = inst.y;
-        final int n = inst.n;
+        final int x = inst.x();
+        final int y = inst.y();
 
-        switch (inst.operation) {
+        switch (inst.op()) {
             case CLEAR -> screen.clear();
-            case SET -> v[x] = n;
-            case SET_INDEX -> i = n;
+            case SET -> v[x] = inst.nn();
+            case SET_INDEX -> i = inst.nnn();
             case SET_DELAY -> dt = v[x];
             case SET_SOUND -> st = v[x];
             case SET_VX_TO_VY -> v[x] = v[y];
             case SET_FONT -> i = v[x] * 5;
             case READ_DELAY -> v[x] = dt;
-            case ADD -> v[x] = (v[x] + n) & 0xFF;
+            case ADD -> v[x] = (v[x] + inst.nn()) & 0xFF;
             case ADD_TO_INDEX -> {
                 i += v[x];
                 if (i > 0x1000) {
@@ -157,12 +156,12 @@ public final class Cpu {
                 memory.writeU8(i + 2, ones);
             }
             case SKIP_IF_EQ -> {
-                if (v[x] == n) {
+                if (v[x] == inst.nn()) {
                     skip();
                 }
             }
             case SKIP_IF_NE -> {
-                if (v[x] != n) {
+                if (v[x] != inst.nn()) {
                     skip();
                 }
             }
@@ -188,12 +187,12 @@ public final class Cpu {
                     skip();
                 }
             }
-            case JUMP -> pc = n;
-            case JUMP_V0 -> pc = n + (v[0] & 0xFF);
+            case JUMP -> pc = inst.nnn();
+            case JUMP_V0 -> pc = inst.nnn() + (v[0] & 0xFF);
             case CALL -> {
                 sp += 2;
                 memory.writeU16(sp, pc);
-                pc = n;
+                pc = inst.nnn();
             }
             case RETURN -> {
                 int addr = memory.readU16(sp);
@@ -213,15 +212,15 @@ public final class Cpu {
                 }
                 i += x + 1;
             }
-            case RANDOM -> v[x] = random.nextInt(256) & n;
+            case RANDOM -> v[x] = random.nextInt(256) & inst.nn();
             case DRAW -> {
                 int dx = v[x];
                 int dy = v[y];
-                boolean f = screen.draw(memory, i, dx, dy, n);
+                boolean f = screen.draw(memory, i, dx, dy, inst.n());
                 v[0xF] = f ? 1 : 0;
             }
             case WAIT_UNTIL_PRESSED -> keyWait.start(key -> v[x] = key);
-            default -> throw new IllegalStateException("unsupported operation: " + inst.operation);
+            default -> throw new IllegalStateException("unsupported operation: " + inst.op());
         }
     }
 }

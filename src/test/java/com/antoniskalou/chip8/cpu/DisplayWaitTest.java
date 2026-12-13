@@ -54,13 +54,13 @@ class DisplayWaitTest {
 
     @Test
     void waitForStartsWaiting() {
-        displayWait.waitFor(new Instruction());
+        displayWait.waitFor(new Instruction(0));
         assertTrue(displayWait.isWaiting());
     }
 
     @Test
     void resumeReturnsInstructionWhenWaitingAndDrawPending() {
-        var inst = new Instruction();
+        var inst = new Instruction(0);
         displayWait.displayRefresh();
         displayWait.waitFor(inst);
 
@@ -71,7 +71,7 @@ class DisplayWaitTest {
 
     @Test
     void resumeReturnsEmptyWhenWaitingButNoDrawPending() {
-        displayWait.waitFor(new Instruction());
+        displayWait.waitFor(new Instruction(0));
         assertTrue(displayWait.resume().isEmpty());
     }
 }

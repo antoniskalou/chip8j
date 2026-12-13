@@ -38,12 +38,11 @@ public class Console implements AutoCloseable {
                 )
         );
 
-        if (!supported) {
-            terminal.setAttributes(originalAttributes);
-            terminal.close();
-            throw new IllegalStateException("Terminal does not support Kitty keyboard protocol.");
-        }
-
+//        if (!supported) {
+//            terminal.setAttributes(originalAttributes);
+//            terminal.close();
+//            throw new IllegalStateException("Terminal does not support Kitty keyboard protocol.");
+//        }
     }
 
     public void clear() {
