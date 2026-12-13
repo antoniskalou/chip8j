@@ -22,14 +22,14 @@ public class Assembler {
 
             // TODO: allow use of labels for JUMP and such
             var inst = switch (parts[0].toLowerCase()) {
-                case "cls" -> new Instruction(CLEAR);
-                case "ret" -> new Instruction(RETURN);
-                case "jp" -> new Instruction(JUMP, nnnOperand(parts[1]));
-                case "call" -> new Instruction(CALL, nnnOperand(parts[1]));
+                case "cls" -> Instruction.of(CLEAR);
+                case "ret" -> Instruction.of(RETURN);
+                case "jp" -> Instruction.nnn(JUMP, nnnOperand(parts[1]));
+                case "call" -> Instruction.nnn(CALL, nnnOperand(parts[1]));
                 default -> throw new IllegalArgumentException("Unknown opcode: " + line);
             };
 
-            var opcode = inst.operation.toOpcode() | inst.n;
+            int opcode = inst.opcode();
             // preserve endianness
             bytes.write((opcode >>> 8) & 0xFF);
             bytes.write(opcode & 0xFF);
