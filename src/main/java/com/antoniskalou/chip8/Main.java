@@ -166,7 +166,7 @@ public final class Main {
     private static Options parseOptions(String[] args) {
         var parser = new OptionParser();
         parser.accepts("ascii", "Only use ASCII characters for the sprites");
-        parser.acceptsAll(Arrays.asList("c", "assemble"), "Assemble a source file into a ROM (requires the -o flag)");
+        parser.acceptsAll(Arrays.asList("s", "assemble"), "Assemble a source file into a ROM (requires the -o flag)");
         parser.acceptsAll(Arrays.asList("d", "disassemble"), "Disassemble ROM file (requires the -o flag)");
         parser.acceptsAll(Arrays.asList("h", "help"), "Show this help page");
 
