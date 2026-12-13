@@ -1,13 +1,12 @@
 package com.antoniskalou.chip8.cpu;
 
+import static com.antoniskalou.chip8.Bytes.requireUnsigned;
+
 public final class Instruction {
     private int opcode;
 
-    Instruction(int opcode) {
-        if (opcode < 0 || opcode > 0xFFFF) {
-            throw new IllegalArgumentException("Opcode must be 16-bit: %04X".formatted(opcode));
-        }
-
+    private Instruction(int opcode) {
+        requireUnsigned(opcode, 16);
         this.opcode = opcode;
     }
 
@@ -21,27 +20,32 @@ public final class Instruction {
         return new Instruction(op.toOpcode());
     }
 
-    public static Instruction xyn(Operation op, int x, int y, int n) {
-        if (x < 0 || x > 0xF ||
-                y < 0 || y > 0xF ||
-                n < 0 || n > 0xF) {
-            throw new IllegalArgumentException(
-                    "X, Y, N operands exceed maximum allowed value (0xF): %01X, %01X, %01X"
-                            .formatted(x, y, n)
-            );
-        }
+    public static Instruction x(Operation op, int x) {
+        requireUnsigned(x, 4);
+        return nnn(op, x << 8);
+    }
 
-        int nnn = (x << 8) | (y << 4) | n;
-        return nnn(op, nnn);
+    public static Instruction xy(Operation op, int x, int y) {
+        requireUnsigned(x, 4);
+        requireUnsigned(y, 4);
+        return nnn(op, (x << 8) | (y << 4));
+    }
+
+    public static Instruction xyn(Operation op, int x, int y, int n) {
+        requireUnsigned(x, 4);
+        requireUnsigned(y, 4);
+        requireUnsigned(n, 4);
+        return nnn(op, (x << 8) | (y << 4) | n);
+    }
+
+    public static Instruction xnn(Operation op, int x, int nn) {
+        requireUnsigned(x, 4);
+        requireUnsigned(nn, 8);
+        return nnn(op, (x << 8) | nn);
     }
 
     public static Instruction nnn(Operation op, int nnn) {
-        if (nnn < 0 || nnn > 0xFFF) {
-            throw new IllegalArgumentException(
-                    "NNN operand exceeds maximum allowed value (0xFFF): %04X".formatted(nnn)
-            );
-        }
-
+        requireUnsigned(nnn, 12);
         return new Instruction(op.toOpcode() | nnn);
     }
 

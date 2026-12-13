@@ -1,5 +1,7 @@
 package com.antoniskalou.chip8;
 
+import static com.antoniskalou.chip8.Bytes.requireUnsigned;
+
 public final class Memory {
     public static final int RAM_SIZE = 4096;
 
@@ -60,16 +62,6 @@ public final class Memory {
         }
 
         return sb.toString();
-    }
-
-    private void requireUnsigned(int value, int bits) {
-        final int max = (1 << bits) - 1;
-
-        if (value < 0 || value > max) {
-            throw new IllegalArgumentException(
-                    "Value must be between 0 and " + max
-            );
-        }
     }
 
     private void requireRange(int pos, int length) {

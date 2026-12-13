@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class DisplayWaitTest {
+    private static final Instruction instruction = Instruction.of(Operation.CLEAR);
     private DisplayWait displayWait;
 
     @BeforeEach
@@ -54,24 +55,23 @@ class DisplayWaitTest {
 
     @Test
     void waitForStartsWaiting() {
-        displayWait.waitFor(new Instruction(0));
+        displayWait.waitFor(instruction);
         assertTrue(displayWait.isWaiting());
     }
 
     @Test
     void resumeReturnsInstructionWhenWaitingAndDrawPending() {
-        var inst = new Instruction(0);
         displayWait.displayRefresh();
-        displayWait.waitFor(inst);
+        displayWait.waitFor(instruction);
 
         var resumedInst = displayWait.resume();
         assertTrue(resumedInst.isPresent());
-        assertSame(inst, resumedInst.get());
+        assertSame(instruction, resumedInst.get());
     }
 
     @Test
     void resumeReturnsEmptyWhenWaitingButNoDrawPending() {
-        displayWait.waitFor(new Instruction(0));
+        displayWait.waitFor(instruction);
         assertTrue(displayWait.resume().isEmpty());
     }
 }
