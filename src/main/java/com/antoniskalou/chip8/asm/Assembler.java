@@ -3,9 +3,6 @@ package com.antoniskalou.chip8.asm;
 import com.antoniskalou.chip8.cpu.Instruction;
 
 import java.io.ByteArrayOutputStream;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.List;
 
 import static com.antoniskalou.chip8.cpu.Operation.*;
@@ -24,13 +21,11 @@ public class Assembler {
             }
 
             // TODO: allow use of labels for JUMP and such
-            var inst = switch (parts[0].toUpperCase()) {
-                case "CLS" -> new Instruction(CLEAR);
-                case "RET" -> new Instruction(RETURN);
-                case "JP" -> new Instruction(JUMP, nnnOperand(parts[1]));
-                case "JPV0" -> new Instruction(JUMP_V0, nnnOperand(parts[1]));
-                case "CALL" -> new Instruction(CALL, nnnOperand(parts[1]));
-                case "SETI" -> new Instruction(SET_INDEX, nnnOperand(parts[1]));
+            var inst = switch (parts[0].toLowerCase()) {
+                case "cls" -> new Instruction(CLEAR);
+                case "ret" -> new Instruction(RETURN);
+                case "jp" -> new Instruction(JUMP, nnnOperand(parts[1]));
+                case "call" -> new Instruction(CALL, nnnOperand(parts[1]));
                 default -> throw new IllegalArgumentException("Unknown opcode: " + line);
             };
 
@@ -41,10 +36,6 @@ public class Assembler {
         }
 
         return bytes.toByteArray();
-    }
-
-    public static byte[] assemble(Path path) throws IOException {
-        return assemble(Files.readString(path));
     }
 
     private static int nnnOperand(String s) {

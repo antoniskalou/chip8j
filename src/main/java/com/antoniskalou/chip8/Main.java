@@ -1,5 +1,6 @@
 package com.antoniskalou.chip8;
 
+import com.antoniskalou.chip8.asm.Assembler;
 import com.antoniskalou.chip8.asm.Disassembler;
 import com.antoniskalou.chip8.cpu.Cpu;
 import joptsimple.OptionParser;
@@ -39,7 +40,15 @@ public final class Main {
     }
 
     private static void assemble(Options opts) {
-        error(new IllegalAccessException("unimplemented"));
+        var inputPath = Path.of(opts.pathOrUrl);
+        var outputPath = Path.of(opts.outputPath);
+        try {
+            var source = Files.readString(inputPath);
+            var bytes = Assembler.assemble(source);
+            Files.write(outputPath, bytes);
+        } catch (IOException e) {
+            error(e);
+        }
     }
 
     private static void disassemble(Options opts) {
