@@ -5,7 +5,7 @@ import com.antoniskalou.chip8.Screen;
 
 import java.util.random.RandomGenerator;
 
-import static com.antoniskalou.chip8.cpu.Operation.*;
+import static com.antoniskalou.chip8.cpu.Operation.DRAW;
 
 public final class Cpu {
     private static final int NUM_REGS = 16;
@@ -31,12 +31,6 @@ public final class Cpu {
     public Cpu(Memory memory, Screen screen) {
         this.memory = memory;
         this.screen = screen;
-    }
-
-    private static IllegalArgumentException invalidOpcode(int opcode) {
-        return new IllegalArgumentException(
-                "Invalid opcode: 0x%04X".formatted(opcode)
-        );
     }
 
     public void pressKey(int key, boolean pressed) {
@@ -66,7 +60,7 @@ public final class Cpu {
             return;
         }
 
-        decodeInto(fetch());
+        currentInstruction.decodeInto(fetch());
 
         // pause execution if DRAW is requested and display can't be acquired
         if (currentInstruction.operation == DRAW && !displayWait.tryAcquire()) {
@@ -92,89 +86,6 @@ public final class Cpu {
         pc += 2;
     }
 
-    private void decodeInto(int opcode) {
-        final int type = opcode >>> 12;
-        final int x = (opcode >>> 8) & 0xF;
-        final int y = (opcode >>> 4) & 0xF;
-        final int z = opcode & 0xF;
-
-        Operation operation = switch (type) {
-            case 0x0 -> switch (opcode) {
-                case 0x00E0 -> CLEAR;
-                case 0x00EE -> RETURN;
-                default -> throw invalidOpcode(opcode);
-            };
-
-            case 0x1 -> JUMP;
-            case 0x2 -> CALL;
-            case 0x3 -> SKIP_IF_EQ;
-            case 0x4 -> SKIP_IF_NE;
-
-            case 0x5 -> {
-                if (z != 0) throw invalidOpcode(opcode);
-                yield SKIP_IF_VX_VY_EQ;
-            }
-
-            case 0x6 -> SET;
-            case 0x7 -> ADD;
-
-            case 0x8 -> switch (z) {
-                case 0x0 -> SET_VX_TO_VY;
-                case 0x1 -> BINARY_OR;
-                case 0x2 -> BINARY_AND;
-                case 0x3 -> BINARY_XOR;
-                case 0x4 -> ADD_VX_TO_VY;
-                case 0x5 -> SUBTRACT_VY_FROM_VX;
-                case 0x6 -> SHIFT_RIGHT;
-                case 0x7 -> SUBTRACT_VX_FROM_VY;
-                case 0xE -> SHIFT_LEFT;
-                default -> throw invalidOpcode(opcode);
-            };
-
-            case 0x9 -> {
-                if (z != 0) throw invalidOpcode(opcode);
-                yield SKIP_IF_VX_VY_NE;
-            }
-
-            case 0xA -> SET_INDEX;
-            case 0xB -> JUMP_V0;
-            case 0xC -> RANDOM;
-            case 0xD -> DRAW;
-
-            case 0xE -> switch (opcode & 0xFF) {
-                case 0xA1 -> SKIP_IF_NOT_PRESSED;
-                case 0x9E -> SKIP_IF_PRESSED;
-                default -> throw invalidOpcode(opcode);
-            };
-
-            case 0xF -> switch (opcode & 0xFF) {
-                case 0x07 -> READ_DELAY;
-                case 0x0A -> WAIT_UNTIL_PRESSED;
-                case 0x15 -> SET_DELAY;
-                case 0x18 -> SET_SOUND;
-                case 0x1E -> ADD_TO_INDEX;
-                case 0x29 -> SET_FONT;
-                case 0x33 -> BCD;
-                case 0x55 -> STORE;
-                case 0x65 -> LOAD;
-                default -> throw invalidOpcode(opcode);
-            };
-
-            default -> throw invalidOpcode(opcode);
-        };
-
-        int operand = switch (type) {
-            case 0x1, 0x2, 0xA, 0xB -> opcode & 0x0FFF;
-            case 0xD -> z;
-            default -> ((y & 0xFF) << 4) | (z & 0xF);
-        };
-
-        currentInstruction.operation = operation;
-        currentInstruction.x = x;
-        currentInstruction.y = y;
-        currentInstruction.n = operand;
-    }
-
     private void execute(Instruction inst) {
         final int x = inst.x;
         final int y = inst.y;
@@ -189,9 +100,7 @@ public final class Cpu {
             case SET_VX_TO_VY -> v[x] = v[y];
             case SET_FONT -> i = v[x] * 5;
             case READ_DELAY -> v[x] = dt;
-            case ADD -> {
-                v[x] = (v[x] + n) & 0xFF;
-            }
+            case ADD -> v[x] = (v[x] + n) & 0xFF;
             case ADD_TO_INDEX -> {
                 i += v[x];
                 if (i > 0x1000) {
