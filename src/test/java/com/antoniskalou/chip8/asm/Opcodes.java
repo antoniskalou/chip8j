@@ -21,9 +21,9 @@ public class Opcodes {
             op(0x8123, "xor v[1] v[2]"),
             op(0x8124, "add v[1] v[2]"),
             op(0x8125, "sub v[1] v[2]"),
-            op(0x81F6, "shr v[1]"),
+            op(0x8106, "shr v[1]"),
             op(0x8127, "subn v[1] v[2]"),
-            op(0x81FE, "shl v[1]"),
+            op(0x810E, "shl v[1]"),
             // index register and jumps
             op(0xAFFF, "ld i 0xfff"),
             op(0xBFFF, "jp v[0] 0xfff"),
@@ -58,6 +58,11 @@ public class Opcodes {
             var upper = (byte) ((opcode >>> 8) & 0xFF);
             var lower = (byte) (opcode & 0xFF);
             return new byte[]{upper, lower};
+        }
+
+        @Override
+        public String toString() {
+            return "Case[opcode=0x%04X, assembly=%s]".formatted(opcode, assembly);
         }
     }
 }

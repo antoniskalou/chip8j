@@ -5,13 +5,21 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class AssemblerTest {
+    private static void assertHexEquals(int expected, int actual, String message) {
+        assertEquals(
+                expected,
+                actual,
+                () -> "%s (expected=0x%04X, actual=0x%04X)"
+                        .formatted(message, expected, actual)
+        );
+    }
+
     @Test
     void allOpcodes() {
         for (var test : Opcodes.CASES) {
             var bytes = Assembler.assemble(test.assembly());
-            // todo: consider moving into helper
-            var opcode = ((bytes[0] & 0xFF) << 8) | (bytes[1] & 0xFF);
-            assertEquals(test.opcode(), opcode);
+            int opcode = ((bytes[0] & 0xFF) << 8) | (bytes[1] & 0xFF);
+            assertHexEquals(test.opcode(), opcode, test.toString());
         }
     }
 }

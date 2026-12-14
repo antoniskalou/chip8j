@@ -9,12 +9,8 @@ public class Disassembler {
     private Disassembler() {
     }
 
+    // todo: allow using a stream
     public static String disassemble(byte[] source) {
-        if (source.length % 2 != 0) {
-            // TODO: better error message
-            throw new IllegalArgumentException("byte[] does not have an even length");
-        }
-
         final var lines = new ArrayList<String>(source.length / 2);
         for (int i = 0; i < source.length; i += 2) {
             int opcode = ((source[i] & 0xFF) << 8) | (source[i + 1] & 0xFF);
