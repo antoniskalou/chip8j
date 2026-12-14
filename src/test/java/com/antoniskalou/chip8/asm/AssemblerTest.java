@@ -27,7 +27,8 @@ class AssemblerTest {
     @Test
     void simpleProgram() {
         String program = """
-                cls
+                cls // clear screen
+                // load stuff into memory
                 ld v[0] 0xff
                 ld v[0] 0x1
                 ld [i] v[0]

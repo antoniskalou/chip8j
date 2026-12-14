@@ -4,8 +4,10 @@ import com.antoniskalou.chip8.cpu.Instruction;
 import com.antoniskalou.chip8.cpu.Operation;
 
 import java.io.ByteArrayOutputStream;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 
 import static com.antoniskalou.chip8.asm.Operand.immediate;
 import static com.antoniskalou.chip8.asm.Operand.register;
@@ -18,27 +20,31 @@ public class Assembler {
     public static byte[] assemble(String source) {
         var bytes = new ByteArrayOutputStream();
 
-        for (var line : parseLines(source)) {
-            var parts = line.split("\\s+");
-            if (line.isBlank() || parts.length == 0) {
+        var lines = parseLines(source);
+        for (SourceLine line : lines) {
+            if (line.content().isBlank()) {
                 continue;
             }
 
-            int opcode = parseInstruction(line).opcode();
-            // preserve endianness
-            bytes.write((opcode >>> 8) & 0xFF);
-            bytes.write(opcode & 0xFF);
+            try {
+                int opcode = parseInstruction(line.content()).opcode();
+                // preserve endianness
+                bytes.write((opcode >>> 8) & 0xFF);
+                bytes.write(opcode & 0xFF);
+            } catch (InvalidOperandException | InvalidInstructionException ex) {
+                throw new AssemblyException(
+                        line.number(),
+                        line.original(),
+                        ex
+                );
+            }
         }
 
         return bytes.toByteArray();
     }
 
     private static Instruction parseInstruction(String line) {
-        var parts = line.toLowerCase().split("\\s+");
-
-        if (parts.length == 0) {
-            throw invalidFormat(line);
-        }
+        var parts = line.toLowerCase(Locale.ROOT).split("\\s+");
 
         var mnemonic = parts[0];
         var operands = Arrays.stream(parts)
@@ -47,12 +53,12 @@ public class Assembler {
                 .toList();
 
         return switch (mnemonic) {
-            case "cls" -> Instruction.of(CLEAR);
-            case "ret" -> Instruction.of(RETURN);
+            case "cls" -> parseOperation(operands, CLEAR);
+            case "ret" -> parseOperation(operands, RETURN);
             case "jp" -> parseJp(operands);
             case "call" -> Instruction.nnn(CALL, immediate(operand(operands, 0)));
-            case "se" -> parseSe(operands);
-            case "sne" -> parseSne(operands);
+            case "se" -> parseSkip(operands, SKIP_IF_VX_VY_EQ, SKIP_IF_EQ);
+            case "sne" -> parseSkip(operands, SKIP_IF_VX_VY_NE, SKIP_IF_NE);
             case "ld" -> parseLd(operands);
             case "add" -> parseAdd(operands);
             case "sub" -> parseRegisterPair(operands, SUBTRACT_VY_FROM_VX);
@@ -88,8 +94,16 @@ public class Assembler {
                     immediate(operand(operands, 2))
             );
 
-            default -> throw unknownOpcode(line);
+            default -> throw new InvalidInstructionException("Unknown instruction: " + mnemonic);
         };
+    }
+
+    private static Instruction parseOperation(List<Operand> operands, Operation operation) {
+        if (!operands.isEmpty()) {
+            throw new InvalidInstructionException("Instruction does not accept any operands");
+        }
+
+        return Instruction.of(operation);
     }
 
     private static Instruction parseJp(List<Operand> operands) {
@@ -115,26 +129,19 @@ public class Assembler {
         throw invalidFormat(operands.toString());
     }
 
-    private static Instruction parseSe(List<Operand> operands) {
+    private static Instruction parseSkip(
+            List<Operand> operands,
+            Operation register,
+            Operation immediate
+    ) {
         var x = register(operand(operands, 0));
         var y = operand(operands, 1);
 
         if (y instanceof Operand.Register) {
-            return Instruction.xy(SKIP_IF_VX_VY_EQ, x, register(y));
+            return Instruction.xy(register, x, register(y));
         }
 
-        return Instruction.xnn(SKIP_IF_EQ, x, immediate(y));
-    }
-
-    private static Instruction parseSne(List<Operand> operands) {
-        var x = register(operand(operands, 0));
-        var y = operand(operands, 1);
-
-        if (y instanceof Operand.Register) {
-            return Instruction.xy(SKIP_IF_VX_VY_NE, x, register(y));
-        }
-
-        return Instruction.xnn(SKIP_IF_NE, x, immediate(y));
+        return Instruction.xnn(immediate, x, immediate(y));
     }
 
     private static Instruction parseAdd(List<Operand> operands) {
@@ -205,25 +212,35 @@ public class Assembler {
 
     private static Operand operand(List<Operand> operands, int index) {
         if (index >= operands.size()) {
-            throw invalidFormat("Missing operand, expected %d, got %d"
-                    .formatted(index, operands.size()));
+            throw new InvalidInstructionException(
+                    "Missing operand at position %d (got %d operands)"
+                            .formatted(index, operands.size())
+            );
         }
 
         return operands.get(index);
     }
 
-    // todo: use stream
-    private static List<String> parseLines(String s) {
-        return s.lines()
-                .map(line -> line.replaceAll("//.*$", "").trim())
-                .toList();
+    private static List<SourceLine> parseLines(String s) {
+        var lines = s.lines().toList();
+
+        var sources = new ArrayList<SourceLine>(lines.size());
+        for (int i = 0; i < lines.size(); i++) {
+            var original = lines.get(i);
+            var content = original.replaceFirst("//.*$", "").trim();
+            sources.add(new SourceLine(i + 1, original, content));
+        }
+        return sources;
     }
 
-    private static IllegalArgumentException invalidFormat(String s) {
-        return new IllegalArgumentException("Invalid format: " + s);
+    private static InvalidInstructionException invalidFormat(String details) {
+        return new InvalidInstructionException("Invalid instruction format: " + details);
     }
 
-    private static IllegalArgumentException unknownOpcode(String line) {
-        return new IllegalArgumentException("Unknown opcode: " + line);
+    private record SourceLine(
+            int number,
+            String original,
+            String content
+    ) {
     }
 }
