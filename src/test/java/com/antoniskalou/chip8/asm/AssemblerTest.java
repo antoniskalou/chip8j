@@ -29,9 +29,9 @@ class AssemblerTest {
         String program = """
                 cls // clear screen
                 // load stuff into memory
-                ld v[0] 0xff
-                ld v[0] 0x1
-                ld [i] v[0]
+                ld v0 0xff
+                ld v0 0x1
+                ld [i] v0
                 """;
 
         assertDoesNotThrow(() -> {
