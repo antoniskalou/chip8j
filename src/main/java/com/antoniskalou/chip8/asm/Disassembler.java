@@ -14,8 +14,7 @@ public class Disassembler {
         for (int i = 0; i < source.length; i += 2) {
             int opcode = ((source[i] & 0xFF) << 8) | (source[i + 1] & 0xFF);
             try {
-                var inst = Instruction.of(opcode);
-                lines.add(instructionToString(inst));
+                lines.add(instructionToString(new Instruction(opcode)));
             } catch (InvalidOpcodeException e) {
                 // invalid instruction, probably a data block, lets finish here...
                 //

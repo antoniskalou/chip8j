@@ -60,11 +60,7 @@ public final class Cpu {
             return;
         }
 
-        try {
-            currentInstruction.decodeInto(fetch());
-        } catch (InvalidOpcodeException e) {
-            throw new IllegalStateException(e);
-        }
+        currentInstruction.decodeInto(fetch());
 
         // pause execution if DRAW is requested and display can't be acquired
         if (currentInstruction.op() == DRAW && !displayWait.tryAcquire()) {

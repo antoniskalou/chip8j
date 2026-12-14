@@ -31,7 +31,7 @@ public class Assembler {
                 // preserve endianness
                 bytes.write((opcode >>> 8) & 0xFF);
                 bytes.write(opcode & 0xFF);
-            } catch (InvalidOperandException | InvalidInstructionException ex) {
+            } catch (InvalidOperandException | InvalidInstructionException | IllegalArgumentException ex) {
                 throw new AssemblyException(
                         line.number(),
                         line.original(),
