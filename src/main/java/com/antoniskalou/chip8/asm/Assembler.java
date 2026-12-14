@@ -47,15 +47,15 @@ public class Assembler {
             case "ret" -> Instruction.of(RETURN);
             case "jp" -> parseJp(operands);
             case "call" -> Instruction.nnn(CALL, immediate(operands[0]));
-            case "se" -> pickInstruction(parts, SKIP_IF_VX_VY_EQ, SKIP_IF_EQ);
-            case "sne" -> pickInstruction(parts, SKIP_IF_VX_VY_NE, SKIP_IF_NE);
+            case "se" -> parseSe(operands[0], operands[1]);
+            case "sne" -> parseSne(operands[0], operands[1]);
             case "ld" -> parseLd(operands[0], operands[1]);
             case "add" -> parseAdd(operands[0], operands[1]);
-            case "sub" -> xyInstruction(parts, SUBTRACT_VY_FROM_VX);
-            case "subn" -> xyInstruction(parts, SUBTRACT_VX_FROM_VY);
-            case "or" -> xyInstruction(parts, BINARY_OR);
-            case "and" -> xyInstruction(parts, BINARY_AND);
-            case "xor" -> xyInstruction(parts, BINARY_XOR);
+            case "sub" -> parseRegisterPair(parts, SUBTRACT_VY_FROM_VX);
+            case "subn" -> parseRegisterPair(parts, SUBTRACT_VX_FROM_VY);
+            case "or" -> parseRegisterPair(parts, BINARY_OR);
+            case "and" -> parseRegisterPair(parts, BINARY_AND);
+            case "xor" -> parseRegisterPair(parts, BINARY_XOR);
             case "shr" -> Instruction.x(SHIFT_RIGHT, register(operands[0]));
             case "shl" -> Instruction.x(SHIFT_LEFT, register(operands[0]));
             case "skp" -> Instruction.x(SKIP_IF_PRESSED, register(operands[0]));
@@ -80,11 +80,35 @@ public class Assembler {
         var dest = parts[0];
         var src = parts[1];
 
-        if (isRegister(dest) && register(dest) == 0) {
+        if (isRegister(dest)) {
+            if (register(dest) != 0) {
+                throw invalidFormat(dest);
+            }
+            
             return Instruction.nnn(JUMP_V0, immediate(src));
         }
 
         throw invalidFormat(dest + " " + src);
+    }
+
+    private static Instruction parseSe(String x, String y) {
+        int vx = register(x);
+
+        if (isRegister(y)) {
+            return Instruction.xy(SKIP_IF_VX_VY_EQ, vx, register(y));
+        }
+
+        return Instruction.xnn(SKIP_IF_EQ, vx, immediate(y));
+    }
+
+    private static Instruction parseSne(String x, String y) {
+        int vx = register(x);
+
+        if (isRegister(y)) {
+            return Instruction.xy(SKIP_IF_VX_VY_NE, vx, register(y));
+        }
+
+        return Instruction.xnn(SKIP_IF_NE, vx, immediate(y));
     }
 
     private static Instruction parseAdd(String dest, String src) {
@@ -144,18 +168,7 @@ public class Assembler {
         throw invalidFormat(dest + " " + src);
     }
 
-    private static Instruction pickInstruction(String[] parts, Operation xyOp, Operation nnOp) {
-        int x = register(parts[1]);
-        if (parts[2].startsWith("v[")) {
-            int y = register(parts[2]);
-            return Instruction.xy(xyOp, x, y);
-        }
-
-        int nn = immediate(parts[2]);
-        return Instruction.xnn(nnOp, x, nn);
-    }
-
-    private static Instruction xyInstruction(String[] parts, Operation op) {
+    private static Instruction parseRegisterPair(String[] parts, Operation op) {
         return Instruction.xy(op, register(parts[1]), register(parts[2]));
     }
 
