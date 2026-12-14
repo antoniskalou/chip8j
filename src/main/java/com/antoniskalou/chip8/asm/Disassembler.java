@@ -9,7 +9,6 @@ public class Disassembler {
     private Disassembler() {
     }
 
-    // todo: allow using a stream
     public static String disassemble(byte[] source) {
         final var lines = new ArrayList<String>(source.length / 2);
         for (int i = 0; i < source.length; i += 2) {

@@ -32,7 +32,7 @@ sealed interface Operand {
         try {
             return new Immediate(Integer.decode(token));
         } catch (NumberFormatException e) {
-            throw invalidOperand(token, e);
+            throw new InvalidOperandException("Invalid operand format: " + token, e);
         }
     }
 
@@ -41,7 +41,7 @@ sealed interface Operand {
             return index;
         }
 
-        throw invalidOperand(operand.toString());
+        throw new InvalidOperandException("Invalid register operand: " + operand.toString());
     }
 
     static int immediate(Operand operand) {
@@ -49,15 +49,7 @@ sealed interface Operand {
             return value;
         }
 
-        throw invalidOperand(operand.toString());
-    }
-
-    private static IllegalArgumentException invalidOperand(String s) {
-        return invalidOperand(s, null);
-    }
-
-    private static IllegalArgumentException invalidOperand(String s, Throwable e) {
-        return new IllegalArgumentException("Invalid operand: " + s, e);
+        throw new InvalidOperandException("Invalid immediate operand: " + operand.toString());
     }
 
     record Register(int index) implements Operand {
