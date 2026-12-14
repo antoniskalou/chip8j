@@ -5,15 +5,9 @@ import static com.antoniskalou.chip8.Bytes.requireUnsigned;
 public final class Instruction {
     private int opcode;
 
-    private Instruction(int opcode) {
+    public Instruction(int opcode) throws InvalidOpcodeException {
         requireUnsigned(opcode, 16);
-        this.opcode = opcode;
-    }
-
-    public static Instruction of(int opcode) throws InvalidOpcodeException {
-        // verify that the opcode is actually correct, saves throwing an exception later on
-        Operation.ofOpcode(opcode);
-        return new Instruction(opcode);
+        decodeInto(opcode);
     }
 
     public static Instruction of(Operation op) {
@@ -54,12 +48,7 @@ public final class Instruction {
     }
 
     public Operation op() {
-        try {
-            return Operation.ofOpcode(opcode);
-        } catch (InvalidOpcodeException e) {
-            // should be impossible, we checked it above
-            throw new IllegalStateException(e);
-        }
+        return Operation.ofOpcode(opcode);
     }
 
     public int x() {
@@ -88,7 +77,8 @@ public final class Instruction {
                 .formatted(op(), x(), y(), n(), nn(), nnn());
     }
 
-    void decodeInto(int opcode) throws InvalidOpcodeException {
+    void decodeInto(int opcode) {
+        // verify that the opcode actually exists, throw early
         Operation.ofOpcode(opcode);
         this.opcode = opcode;
     }
