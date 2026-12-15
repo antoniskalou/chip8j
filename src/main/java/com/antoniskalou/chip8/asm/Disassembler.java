@@ -22,9 +22,9 @@ public final class Disassembler {
             try {
                 lines.add(instructionToString(new Instruction(opcode)));
             } catch (InvalidOpcodeException _) {
-                // probably some kind of data-block or unsupported opcode, just print it
-                // and move on.
-                lines.add("0x%04x".formatted(opcode));
+                // probably some kind of data-block or unsupported opcode, make it a data block
+                // and hope for the best; at least it will cleanly assemble.
+                lines.add(".bytes 0x%04x".formatted(opcode));
             }
         }
         return String.join("\n", lines);
