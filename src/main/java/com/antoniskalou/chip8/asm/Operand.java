@@ -1,10 +1,13 @@
 package com.antoniskalou.chip8.asm;
 
+import java.util.Locale;
 import java.util.regex.Pattern;
 
 public sealed interface Operand {
     Pattern REGISTER_PATTERN = Pattern.compile("v\\s*(.+)\\s*");
     Pattern INDIRECT_INDEX_PATTERN = Pattern.compile("\\[\\s*[iI]\\s*]");
+    Pattern IDENTIFIER_PATTERN =
+            Pattern.compile("[A-Za-z_][A-Za-z0-9_]*");
 
     static Operand parse(String token) {
         var matcher = REGISTER_PATTERN.matcher(token);
@@ -32,6 +35,11 @@ public sealed interface Operand {
         try {
             return new Immediate(Integer.decode(token));
         } catch (NumberFormatException e) {
+            // assume it's a label then
+            if (IDENTIFIER_PATTERN.matcher(token).matches()) {
+                return new SymbolReference(token.toLowerCase(Locale.ROOT));
+            }
+            
             throw new InvalidOperandException("Invalid operand format: " + token, e);
         }
     }
@@ -71,5 +79,8 @@ public sealed interface Operand {
     }
 
     record IndirectIndex() implements Operand {
+    }
+
+    record SymbolReference(String name) implements Operand {
     }
 }
