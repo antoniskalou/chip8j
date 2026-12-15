@@ -1,12 +1,23 @@
-package com.antoniskalou.chip8.asm;
+package com.antoniskalou.chip8.asm.resolver;
 
 import com.antoniskalou.chip8.Rom;
+import com.antoniskalou.chip8.asm.AssemblyException;
+import com.antoniskalou.chip8.asm.InvalidInstructionException;
+import com.antoniskalou.chip8.asm.SourceLine;
+import com.antoniskalou.chip8.asm.parser.ParsedProgram;
 
 import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public final class Resolver {
+    private Resolver() {
+    }
+
+    public static ResolvedProgram resolve(ParsedProgram program) {
+        throw new IllegalStateException("unimplemented");
+    }
+
     // replace references with their addresses
     public static String resolveLabels(String line, Map<String, Integer> labels) {
         var parts = line.split("\\s+");
@@ -22,7 +33,7 @@ public final class Resolver {
     }
 
     // find all references in the source
-    static ParsedLines collectLabels(List<SourceLine> lines) {
+    public static ParsedLines collectLabels(List<SourceLine> lines) {
         var labels = new HashMap<String, Integer>();
         var instructions = new ArrayList<SourceLine>();
 
@@ -64,7 +75,7 @@ public final class Resolver {
         return new ParsedLines(instructions, labels);
     }
 
-    static String resolveConstants(String line, Map<String, Integer> consts) {
+    public static String resolveConstants(String line, Map<String, Integer> consts) {
         final var pattern = Pattern.compile("\\b[A-Za-z_][A-Za-z0-9_]*\\b");
 
         var matcher = pattern.matcher(line);
@@ -85,7 +96,7 @@ public final class Resolver {
         return result.toString();
     }
 
-    static ParsedLines collectConstants(List<SourceLine> lines) {
+    public static ParsedLines collectConstants(List<SourceLine> lines) {
         var consts = new HashMap<String, Integer>();
         var instructions = new ArrayList<SourceLine>();
 

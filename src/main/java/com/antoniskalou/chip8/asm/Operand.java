@@ -2,7 +2,7 @@ package com.antoniskalou.chip8.asm;
 
 import java.util.regex.Pattern;
 
-sealed interface Operand {
+public sealed interface Operand {
     Pattern REGISTER_PATTERN = Pattern.compile("v\\s*(.+)\\s*");
     Pattern INDIRECT_INDEX_PATTERN = Pattern.compile("\\[\\s*[iI]\\s*]");
 
