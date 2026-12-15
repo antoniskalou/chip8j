@@ -1,25 +1,31 @@
 package com.antoniskalou.chip8.asm;
 
 public final class AssemblyException extends RuntimeException {
-    private final SourceLine sourceLine;
+    private final int lineNumber;
+    private final String sourceLine;
 
-    AssemblyException(SourceLine source, Throwable cause) {
+    public AssemblyException(SourceLine source, Throwable cause) {
+        this(source.number(), source.original(), cause);
+    }
+
+    public AssemblyException(int lineNumber, String sourceLine, Throwable cause) {
         super(
                 "Line %d: %s\n\t%s".formatted(
-                        source.number(),
+                        lineNumber,
                         cause.getMessage(),
-                        source.original()
+                        sourceLine
                 ),
                 cause
         );
-        sourceLine = source;
+        this.lineNumber = lineNumber;
+        this.sourceLine = sourceLine;
     }
 
     public int lineNumber() {
-        return sourceLine.number();
+        return lineNumber;
     }
 
     public String sourceLine() {
-        return sourceLine.original();
+        return sourceLine;
     }
 }
