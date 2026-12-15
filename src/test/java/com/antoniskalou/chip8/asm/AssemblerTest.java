@@ -27,12 +27,19 @@ class AssemblerTest {
     @Test
     void simpleProgram() {
         String program = """
-                start:
+                .define N_ROWS 5
+                
+                main:
                     cls ; clear screen
-                    ; load stuff into memory
-                    ld v0 0xff
-                    ld v0 0x1
-                    ld [i] v0
+                    ld i sprite
+                    jp start
+                
+                sprite:
+                    .bytes 0xF0 0x90 0x90 0x90 0xF0
+                
+                start:
+                    draw v0 v1 N_ROWS
+                    ; infinite loop
                     jp start
                 """;
 
