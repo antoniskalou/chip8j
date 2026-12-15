@@ -1,6 +1,6 @@
 package com.antoniskalou.chip8;
 
-public class Bytes {
+public final class Bytes {
     private Bytes() {
     }
 

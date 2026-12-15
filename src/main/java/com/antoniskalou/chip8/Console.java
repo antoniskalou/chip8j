@@ -10,7 +10,7 @@ import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
 
-public class Console implements AutoCloseable {
+public final class Console implements AutoCloseable {
     private static final String CLEAR_SCREEN = "\033[H\033[2J";
     // move cursor to top left
     private static final String CONSOLE_HOME = "\033[H";

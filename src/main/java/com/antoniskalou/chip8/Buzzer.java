@@ -6,7 +6,7 @@ import javax.sound.sampled.LineUnavailableException;
 import javax.sound.sampled.SourceDataLine;
 import java.util.concurrent.locks.LockSupport;
 
-public class Buzzer implements AutoCloseable {
+public final class Buzzer implements AutoCloseable {
     private static final float SAMPLE_RATE = 44100;
 
     private final SourceDataLine line;

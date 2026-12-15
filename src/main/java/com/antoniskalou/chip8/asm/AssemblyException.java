@@ -1,6 +1,6 @@
 package com.antoniskalou.chip8.asm;
 
-public class AssemblyException extends RuntimeException {
+public final class AssemblyException extends RuntimeException {
     private final int lineNumber;
     private final String sourceLine;
 
