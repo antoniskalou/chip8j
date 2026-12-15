@@ -227,7 +227,7 @@ public class Assembler {
         var sources = new ArrayList<SourceLine>(lines.size());
         for (int i = 0; i < lines.size(); i++) {
             var original = lines.get(i);
-            var content = original.replaceFirst("//.*$", "").trim();
+            var content = original.replaceFirst(";.*$", "").trim();
             sources.add(new SourceLine(i + 1, original, content));
         }
         return sources;
