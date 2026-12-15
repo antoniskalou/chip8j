@@ -13,7 +13,7 @@ import static com.antoniskalou.chip8.asm.Operand.immediate;
 import static com.antoniskalou.chip8.asm.Operand.register;
 import static com.antoniskalou.chip8.cpu.Operation.*;
 
-public class Assembler {
+public final class Assembler {
     private Assembler() {
     }
 
@@ -22,7 +22,7 @@ public class Assembler {
 
         var consts = collectConstants(parseLines(source));
         var labels = collectLabels(consts.lines());
-        
+
         for (SourceLine line : labels.lines()) {
             try {
                 String resolved = resolveConstants(line.content(), consts.references());
