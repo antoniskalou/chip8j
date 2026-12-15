@@ -1,25 +1,82 @@
 package com.antoniskalou.chip8.asm.resolver;
 
 import com.antoniskalou.chip8.Rom;
-import com.antoniskalou.chip8.asm.AssemblyException;
-import com.antoniskalou.chip8.asm.InvalidInstructionException;
-import com.antoniskalou.chip8.asm.SourceLine;
+import com.antoniskalou.chip8.asm.*;
+import com.antoniskalou.chip8.asm.parser.ParsedLine;
 import com.antoniskalou.chip8.asm.parser.ParsedProgram;
 
 import java.util.*;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 public final class Resolver {
     private Resolver() {
     }
 
     public static ResolvedProgram resolve(ParsedProgram program) {
-        throw new IllegalStateException("unimplemented");
+        var addresses = new ArrayList<Integer>();
+        var symbols = resolveSymbols(program, addresses);
+
+        // resolve statements
+        var resolvedLines = new ArrayList<ResolvedLine>();
+        for (int i = 0; i < program.lines().size(); i++) {
+            var line = program.lines().get(i);
+
+            // labels don't generate output
+            if (line.statement() == null) {
+                continue;
+            }
+
+            try {
+                var statement = resolveStatement(
+                        line.statement(),
+                        symbols
+                );
+
+                resolvedLines.add(new ResolvedLine(
+                        line.source(),
+                        addresses.get(i),
+                        statement
+                ));
+            } catch (InvalidOperandException e) {
+                throw new AssemblyException(line.source(), e);
+            }
+        }
+
+        return new ResolvedProgram(resolvedLines, symbols);
+    }
+
+    // calculate addresses and collect labels
+    private static SymbolTable resolveSymbols(ParsedProgram program, List<Integer> addresses) {
+        var labels = new HashMap<String, Integer>();
+
+        int address = Rom.BASE_ADDRESS;
+        for (var line : program.lines()) {
+            addresses.add(address);
+
+            if (line.label() != null) {
+                var label = line.label();
+
+                if (program.constants().containsKey(label)) {
+                    throw error(line, "Label conflicts with constant: " + label);
+                }
+
+                if (labels.putIfAbsent(label, address) != null) {
+                    throw error(line, "Duplicate label: " + label);
+                }
+            }
+
+            if (line.statement() != null) {
+                address += line.statement().size();
+            }
+        }
+
+        return new SymbolTable(
+                program.constants(),
+                labels
+        );
     }
 
     // replace references with their addresses
-    public static String resolveLabels(String line, Map<String, Integer> labels) {
+    private static String resolveLabels(String line, Map<String, Integer> labels) {
         var parts = line.split("\\s+");
 
         for (int i = 0; i < parts.length; i++) {
@@ -32,117 +89,42 @@ public final class Resolver {
         return String.join(" ", parts);
     }
 
-    // find all references in the source
-    public static ParsedLines collectLabels(List<SourceLine> lines) {
-        var labels = new HashMap<String, Integer>();
-        var instructions = new ArrayList<SourceLine>();
-
-        int address = Rom.BASE_ADDRESS;
-        for (SourceLine line : lines) {
-            var content = line.content().strip();
-            if (content.isBlank()) {
-                continue;
-            }
-
-            // extract label if present
-            if (content.contains(":")) {
-                var parts = content.split(":", 2);
-                var label = parts[0].strip().toLowerCase(Locale.ROOT);
-
-                if (labels.putIfAbsent(label, address) != null) {
-                    throw new AssemblyException(
-                            line,
-                            new InvalidInstructionException("Duplicate label: " + label)
-                    );
-                }
-
-                content = parts[1].strip();
-            }
-
-            if (content.isBlank()) {
-                continue;
-            }
-
-            instructions.add(new SourceLine(
-                    line.number(),
-                    line.original(),
-                    content
-            ));
-
-            address += 2;
-        }
-
-        return new ParsedLines(instructions, labels);
-    }
-
-    public static String resolveConstants(String line, Map<String, Integer> consts) {
-        final var pattern = Pattern.compile("\\b[A-Za-z_][A-Za-z0-9_]*\\b");
-
-        var matcher = pattern.matcher(line);
-        var result = new StringBuilder();
-
-        while (matcher.find()) {
-            var replacement = consts.get(matcher.group());
-
-            matcher.appendReplacement(
-                    result,
-                    replacement == null
-                            ? Matcher.quoteReplacement(matcher.group())
-                            : Matcher.quoteReplacement(replacement.toString())
+    private static Statement resolveStatement(Statement statement, SymbolTable symbols) {
+        return switch (statement) {
+            case Statement.Instruction instruction -> new Statement.Instruction(
+                    instruction.mnemonic(),
+                    resolveOperands(instruction.operands(), symbols)
             );
-        }
-
-        matcher.appendTail(result);
-        return result.toString();
+            case Statement.Bytes bytes -> {
+                var values = resolveOperands(bytes.values(), symbols);
+                for (var value : values) {
+                    if (!(value instanceof Operand.Immediate(_))) {
+                        throw new InvalidOperandException(
+                                ".bytes requires numeric values"
+                        );
+                    }
+                }
+                yield new Statement.Bytes(values);
+            }
+        };
     }
 
-    public static ParsedLines collectConstants(List<SourceLine> lines) {
-        var consts = new HashMap<String, Integer>();
-        var instructions = new ArrayList<SourceLine>();
+    private static List<Operand> resolveOperands(List<Operand> operands, SymbolTable symbols) {
+        return operands.stream()
+                .map(operand -> {
+                    if (operand instanceof Operand.SymbolReference(String name)) {
+                        return new Operand.Immediate(symbols.lookup(name));
+                    }
 
-        for (var line : lines) {
-            var content = line.content().strip();
-
-            if (!content.startsWith(".define")) {
-                instructions.add(line);
-                continue;
-            }
-
-            var parts = content.substring(".define".length())
-                    .strip()
-                    .split("\\s+", 2);
-
-            if (parts.length != 2) {
-                throw new AssemblyException(
-                        line,
-                        new InvalidInstructionException("Invalid constant definition")
-                );
-            }
-
-            var name = parts[0].toLowerCase(Locale.ROOT);
-            int value;
-            try {
-                value = Integer.decode(parts[1]);
-            } catch (NumberFormatException e) {
-                throw new AssemblyException(
-                        line,
-                        new InvalidInstructionException("Non-numeric constant value: " + parts[1])
-                );
-            }
-
-            if (consts.putIfAbsent(name, value) != null) {
-                throw new AssemblyException(
-                        line,
-                        new InvalidInstructionException("Duplicate constant: " + name)
-                );
-            }
-        }
-        return new ParsedLines(instructions, consts);
+                    return operand;
+                })
+                .toList();
     }
 
-    public record ParsedLines(
-            List<SourceLine> lines,
-            Map<String, Integer> references
-    ) {
+    private static AssemblyException error(ParsedLine line, String message) {
+        return new AssemblyException(
+                line.source(),
+                new InvalidInstructionException(message)
+        );
     }
 }

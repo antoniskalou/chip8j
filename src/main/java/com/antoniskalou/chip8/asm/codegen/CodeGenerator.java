@@ -2,6 +2,7 @@ package com.antoniskalou.chip8.asm.codegen;
 
 import com.antoniskalou.chip8.asm.InvalidInstructionException;
 import com.antoniskalou.chip8.asm.Operand;
+import com.antoniskalou.chip8.asm.resolver.ResolvedProgram;
 import com.antoniskalou.chip8.cpu.Instruction;
 import com.antoniskalou.chip8.cpu.Operation;
 
@@ -19,9 +20,8 @@ public final class CodeGenerator {
     }
 
     // fixme: shouldn't be void, return byte[]
-    public static void generate(ByteArrayOutputStream output, String line) {
-        int opcode = parseInstruction(line).opcode();
-        writeOpcode(output, opcode);
+    public static byte[] generate(ResolvedProgram program) {
+        return new byte[1];
     }
 
     private static void writeOpcode(ByteArrayOutputStream output, int opcode) {
