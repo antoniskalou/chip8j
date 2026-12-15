@@ -1,13 +1,11 @@
 package com.antoniskalou.chip8.asm;
 
+import com.antoniskalou.chip8.Rom;
 import com.antoniskalou.chip8.cpu.Instruction;
 import com.antoniskalou.chip8.cpu.Operation;
 
 import java.io.ByteArrayOutputStream;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Locale;
+import java.util.*;
 
 import static com.antoniskalou.chip8.asm.Operand.immediate;
 import static com.antoniskalou.chip8.asm.Operand.register;
@@ -20,14 +18,11 @@ public class Assembler {
     public static byte[] assemble(String source) {
         var bytes = new ByteArrayOutputStream();
 
-        var lines = parseLines(source);
-        for (SourceLine line : lines) {
-            if (line.content().isBlank()) {
-                continue;
-            }
-
+        var parsed = collectLabels(source);
+        for (SourceLine line : parsed.lines()) {
             try {
-                int opcode = parseInstruction(line.content()).opcode();
+                var resolved = resolveLabels(line.content(), parsed.labels);
+                int opcode = parseInstruction(resolved).opcode();
                 // preserve endianness
                 bytes.write((opcode >>> 8) & 0xFF);
                 bytes.write(opcode & 0xFF);
@@ -41,6 +36,65 @@ public class Assembler {
         }
 
         return bytes.toByteArray();
+    }
+
+    // replace labels with their addresses
+    private static String resolveLabels(String line, Map<String, Integer> labels) {
+        var parts = line.split("\\s+");
+
+        for (int i = 0; i < parts.length; i++) {
+            var part = parts[i];
+            var address = labels.get(part.toLowerCase(Locale.ROOT));
+            if (address != null) {
+                parts[i] = part.replace(
+                        part,
+                        "0x" + Integer.toHexString(address)
+                );
+            }
+        }
+
+        return String.join(" ", parts);
+    }
+
+    // find all labels in the source
+    private static ParsedSource collectLabels(String source) {
+        var labels = new HashMap<String, Integer>();
+        var lines = new ArrayList<SourceLine>();
+
+        int address = Rom.BASE_ADDRESS;
+
+        for (SourceLine line : parseLines(source)) {
+            var content = line.content();
+            if (content.isBlank()) {
+                continue;
+            }
+
+            // extract label if present
+            if (content.contains(":")) {
+                var parts = content.split(":", 2);
+                var label = parts[0].trim().toLowerCase(Locale.ROOT);
+                if (labels.putIfAbsent(label, address) != null) {
+                    throw new AssemblyException(
+                            line.number(),
+                            line.original(),
+                            new InvalidInstructionException("Duplicate label: " + label)
+                    );
+                }
+                content = parts[1].trim();
+            }
+
+            if (!content.isBlank()) {
+                lines.add(new SourceLine(
+                        line.number(),
+                        line.original(),
+                        content
+                ));
+
+                address += 2;
+            }
+        }
+
+        return new ParsedSource(lines, labels);
     }
 
     private static Instruction parseInstruction(String line) {
@@ -235,6 +289,12 @@ public class Assembler {
 
     private static InvalidInstructionException invalidFormat(String details) {
         return new InvalidInstructionException("Invalid instruction format: " + details);
+    }
+
+    private record ParsedSource(
+            List<SourceLine> lines,
+            Map<String, Integer> labels
+    ) {
     }
 
     private record SourceLine(

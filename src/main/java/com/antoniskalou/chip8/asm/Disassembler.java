@@ -21,12 +21,10 @@ public final class Disassembler {
             int opcode = ((source[i] & 0xFF) << 8) | (source[i + 1] & 0xFF);
             try {
                 lines.add(instructionToString(new Instruction(opcode)));
-            } catch (InvalidOpcodeException e) {
-                // invalid instruction, probably a data block, lets finish here...
-                //
-                // there is a version of this that actually steps through the
-                // code with the CPU to detect "end of program".
-                break;
+            } catch (InvalidOpcodeException _) {
+                // probably some kind of data-block or unsupported opcode, just print it
+                // and move on.
+                lines.add("0x%04x".formatted(opcode));
             }
         }
         return String.join("\n", lines);
