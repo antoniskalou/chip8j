@@ -1,0 +1,30 @@
+;=========================
+; Subroutine Demo
+;=========================
+
+start:
+    cls
+    ld v0 10
+    ld v1 10
+
+    call draw_sprite
+
+    add v2 10
+    ld delay v2
+    call wait
+
+    jp start
+
+sprite:
+    .bytes 0xF0 0x90 0x90 0x90 0xF0
+
+draw_sprite:
+    ld i sprite
+    draw v0 v1 5
+    ret
+
+wait:
+    ld v2 delay
+    se v2 0
+    jp wait
+    ret

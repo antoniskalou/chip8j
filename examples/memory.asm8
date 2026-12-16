@@ -1,0 +1,16 @@
+;======================
+; Demo memory store & retrieve
+;======================
+
+start:
+    ld v0 0xAA
+    ld i data
+
+    ld [i] v0
+
+    ld v0 0
+    ld v0 [i]
+
+    jp start
+
+data: .bytes 0x00

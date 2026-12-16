@@ -1,0 +1,38 @@
+;=====================
+; Demo user input
+;
+; Press E and Q to move sprite.
+;=====================
+
+start:
+    cls
+    ld v0 20
+    ld v1 10
+
+loop:
+    ld v2 key
+
+    sne v2 6
+    call right
+    sne v2 4
+    call left
+
+    jp draw_player
+
+right:
+    add v0 1
+    ret
+
+left:
+    ld v3 1   ; temp var for subtraction
+    sub v0 v3
+    ret
+
+draw_player:
+    cls
+    ld i pixel
+    draw v0 v1 1
+    jp loop
+
+pixel:
+    .bytes 0x80

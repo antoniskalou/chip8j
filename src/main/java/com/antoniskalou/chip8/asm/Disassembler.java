@@ -4,30 +4,37 @@ import com.antoniskalou.chip8.cpu.Instruction;
 import com.antoniskalou.chip8.cpu.InvalidOpcodeException;
 
 import java.util.ArrayList;
+import java.util.List;
 
 public final class Disassembler {
     private Disassembler() {
     }
 
     public static String disassemble(byte[] source) {
-        if (source.length % 2 != 0) {
-            throw new IllegalArgumentException(
-                    "CHIP-8 program must contain an even number of bytes"
-            );
-        }
-
         final var lines = new ArrayList<String>(source.length / 2);
         for (int i = 0; i < source.length; i += 2) {
+            if (i + 1 >= source.length) {
+                // end of file, odd number of bytes
+                emitBytes(lines, source[i]);
+                break;
+            }
+
             int opcode = ((source[i] & 0xFF) << 8) | (source[i + 1] & 0xFF);
             try {
                 lines.add(instructionToString(new Instruction(opcode)));
             } catch (InvalidOpcodeException _) {
                 // probably some kind of data-block or unsupported opcode, make it a data block
                 // and hope for the best; at least it will cleanly assemble.
-                lines.add(".bytes 0x%04x".formatted(opcode));
+                emitBytes(lines, source[i], source[i + 1]);
             }
         }
         return String.join("\n", lines);
+    }
+
+    private static void emitBytes(List<String> lines, byte... bytes) {
+        for (var data : bytes) {
+            lines.add(".bytes 0x%02x".formatted(data & 0xFF));
+        }
     }
 
     private static String instructionToString(Instruction inst) {
