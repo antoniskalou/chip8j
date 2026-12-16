@@ -142,7 +142,7 @@ data:
 ## Disassembler
 
 The program also ships with a very basic disassembler. It doesn't generate labels or attempt to figure out addresses or
-jump points in any way, it merely spits what it seems line by line. However, the disassembler does guarantee that
+jump points in any way, it merely spits what it sees line by line. However, the disassembler does guarantee that
 whatever it produces can be recompiled with the assembler.
 
 For example, this program contains a data block:
