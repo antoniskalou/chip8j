@@ -6,7 +6,7 @@ public sealed interface Statement {
     /**
      * Returns the instruction size of the statement in bytes.
      */
-    int size();
+    int byteSize();
 
     /**
      * Represents a plain instruction.
@@ -16,7 +16,7 @@ public sealed interface Statement {
             List<Operand> operands
     ) implements Statement {
         @Override
-        public int size() {
+        public int byteSize() {
             return 2;
         }
     }
@@ -26,7 +26,7 @@ public sealed interface Statement {
      */
     record Bytes(List<Operand> values) implements Statement {
         @Override
-        public int size() {
+        public int byteSize() {
             return values.size();
         }
     }

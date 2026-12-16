@@ -65,7 +65,7 @@ public final class Resolver {
             }
 
             if (line.statement() != null) {
-                address += line.statement().size();
+                address += line.statement().byteSize();
             }
         }
 
