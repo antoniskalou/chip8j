@@ -1,15 +1,15 @@
 package com.antoniskalou.chip8.asm.codegen;
 
+import com.antoniskalou.chip8.asm.AssemblyException;
 import com.antoniskalou.chip8.asm.InvalidInstructionException;
 import com.antoniskalou.chip8.asm.Operand;
+import com.antoniskalou.chip8.asm.Statement;
 import com.antoniskalou.chip8.asm.resolver.ResolvedProgram;
 import com.antoniskalou.chip8.cpu.Instruction;
 import com.antoniskalou.chip8.cpu.Operation;
 
 import java.io.ByteArrayOutputStream;
-import java.util.Arrays;
 import java.util.List;
-import java.util.Locale;
 
 import static com.antoniskalou.chip8.asm.Operand.immediate;
 import static com.antoniskalou.chip8.asm.Operand.register;
@@ -19,9 +19,29 @@ public final class CodeGenerator {
     private CodeGenerator() {
     }
 
-    // fixme: shouldn't be void, return byte[]
     public static byte[] generate(ResolvedProgram program) {
-        return new byte[1];
+        var output = new ByteArrayOutputStream();
+
+        for (var line : program.lines()) {
+            switch (line.statement()) {
+                case Statement.Instruction statement -> {
+                    try {
+                        var opcode = encodeInstruction(statement).opcode();
+                        writeOpcode(output, opcode);
+                    } catch (Exception e) {
+                        throw new AssemblyException(line.source(), e);
+                    }
+                }
+                case Statement.Bytes bytes -> {
+                    for (var value : bytes.values()) {
+                        output.write(Operand.immediate(value));
+                    }
+                }
+            }
+            ;
+        }
+
+        return output.toByteArray();
     }
 
     private static void writeOpcode(ByteArrayOutputStream output, int opcode) {
@@ -30,16 +50,9 @@ public final class CodeGenerator {
         output.write(opcode & 0xFF);
     }
 
-    private static Instruction parseInstruction(String line) {
-        var parts = line.toLowerCase(Locale.ROOT).split("\\s+");
-
-        var mnemonic = parts[0];
-        var operands = Arrays.stream(parts)
-                .skip(1)
-                .map(Operand::parse)
-                .toList();
-
-        return switch (mnemonic) {
+    private static Instruction encodeInstruction(Statement.Instruction statement) {
+        var operands = statement.operands();
+        return switch (statement.mnemonic()) {
             case "cls" -> parseOperation(operands, CLEAR);
             case "ret" -> parseOperation(operands, RETURN);
             case "jp" -> parseJp(operands);
@@ -81,7 +94,7 @@ public final class CodeGenerator {
                     immediate(operand(operands, 2))
             );
 
-            default -> throw new InvalidInstructionException("Unknown instruction: " + mnemonic);
+            default -> throw new InvalidInstructionException("Unknown instruction: " + statement.mnemonic());
         };
     }
 
