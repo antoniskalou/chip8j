@@ -1,9 +1,9 @@
 package com.antoniskalou.chip8.asm.resolver;
 
-import com.antoniskalou.chip8.Rom;
 import com.antoniskalou.chip8.asm.*;
 import com.antoniskalou.chip8.asm.parser.ParsedLine;
 import com.antoniskalou.chip8.asm.parser.ParsedProgram;
+import com.antoniskalou.chip8.vm.Rom;
 
 import java.util.*;
 

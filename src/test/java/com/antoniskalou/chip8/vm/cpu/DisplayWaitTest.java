@@ -1,4 +1,4 @@
-package com.antoniskalou.chip8.cpu;
+package com.antoniskalou.chip8.vm.cpu;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

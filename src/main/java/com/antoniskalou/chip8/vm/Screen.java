@@ -1,4 +1,4 @@
-package com.antoniskalou.chip8;
+package com.antoniskalou.chip8.vm;
 
 import java.util.Arrays;
 

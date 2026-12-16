@@ -1,4 +1,4 @@
-package com.antoniskalou.chip8;
+package com.antoniskalou.chip8.vm;
 
 import org.jline.terminal.Attributes;
 import org.jline.terminal.Terminal;
