@@ -1,0 +1,28 @@
+;=======================
+; Program that renders 0
+;=======================
+
+; Constants
+.define X_POS 20
+.define Y_POS 10
+
+; Entry point
+start:
+	cls          ; clear screen
+
+	ld v0 X_POS  ; load x
+	ld v1 Y_POS  ; load y
+	ld i sprite  ; load sprite address into i for render
+
+	draw v0 v1 5 ; draw 5-byte sprite
+
+	ld v2 0      ; zero register for key wait
+
+wait_key:
+	ld v2 key ; wait for key press
+	jp start  ; restart programm
+
+; Data block
+sprite:
+	.bytes 0xF0 0x90 0x90 0x90 0xF0
+

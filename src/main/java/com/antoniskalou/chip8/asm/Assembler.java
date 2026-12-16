@@ -12,15 +12,6 @@ public final class Assembler {
         var parsed = Parser.parse(source);
         var resolved = Resolver.resolve(parsed);
         return CodeGenerator.generate(resolved);
-        
-//        for (ParsedLine line : parsed.lines()) {
-//            try {
-//                CodeGenerator.generate(output, resolved);
-//            } catch (InvalidOperandException | InvalidInstructionException | IllegalArgumentException ex) {
-//                // fixme: these exceptions only concern CodeGenerator
-//                throw new AssemblyException(line, ex);
-//            }
-//        }
     }
 
 }
