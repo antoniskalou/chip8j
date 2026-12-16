@@ -1,6 +1,6 @@
 # chip8j
 
-A terminal-based Chip8 Virtual Machine written in Java.
+A terminal-based Chip8 [Virtual Machine](#virtual-machine) and [assembler](#assembler) written in Java.
 
 ![demo.png](demo.png)
 
@@ -8,8 +8,12 @@ A terminal-based Chip8 Virtual Machine written in Java.
 
 The goal of the project was to produce a cross-platform, minimal, fast and fully Chip8 compliant virtual machine.
 
-I primarily used this project to become familiar with JDK 25 and practice my profiling and optimization skills. Some of
-the code in this project may be a little inelegant, but this is primarily in attempt to reduce memory allocations.
+I primarily used this project to become familiar with JDK 25 and practice my [profiling and optimization](#optimization)
+skills. Some of the code in this project may be a little inelegant, but this is primarily in attempt to reduce memory
+allocations.
+
+I then ended up also implementing an assembler just for fun, this also allowed me to experiment with Java's error
+handling techniques and make extensive use of records and sealed interfaces.
 
 ## Implementation
 
@@ -20,13 +24,15 @@ the code in this project may be a little inelegant, but this is primarily in att
 ## Requirements
 
 - Java 25
-- A [kitty protocol][1] compatible terminal
+- A [kitty protocol][1] compatible terminal (for the VM)
 
 ## Downloads
 
 See the [Releases][5] page for downloads.
 
-## Usage
+## Virtual Machine
+
+### Usage
 
 Simply call the JAR with either a filepath or a URL pointing to a ROM.
 
@@ -54,6 +60,118 @@ I like to run this program with the SerialGC and a limited amount of heap space.
 ```bash
 java -XX:+UseSerialGC -Xms32M -Xmx128M -jar chip8.jar <path or URL>
 ```
+
+## Assembler
+
+### Usage
+
+An assembler is included with the program and can be used with the `-s|--assemble` option. The `-o|--output` option must
+be provided, which is a path to write the chip8 ROM to.
+
+```bash
+java -jar chip8.jar -s examples/simple.asm8 -o simple.ch8
+```
+
+### Syntax
+
+You can see examples of various ROM's in the [examples](examples/) directory, or if you're interested in the
+nitty-gritty details you can check the test cases in [Opcodes](src/test/java/com/antoniskalou/chip8/asm/Opcodes.java).
+
+The assembler comes with support for labels, data blocks and constant definitions. Below is a listing of all directives
+and instructions.
+
+```assembly
+; comments are with ;
+
+label:
+    ; commands (no parameters)
+    cls
+    ret
+
+    ; control flow
+    jp 0x200
+    call label ; anywhere an address is used, we can use a label instead
+
+    ; conditional skips
+    se v1 10
+    sne v1 0xA ; anywhere a number is used, hex & decimal are allowed
+    se v1 v2
+    sne v1 v2
+
+    ; register operations
+    ld v1 10
+    add v1 10
+    ld v1 v2
+    or v1 v2
+    and v1 v2
+    sub v1 v2  ; v2 - v1
+    subn v1 v2 ; v1 - v2
+    shr v1 
+    shl v1
+
+    ; index register and jumps
+    ld i 0xDAD ; accepts 12-bits
+    jp v0 0x200
+    add i v1
+
+    ; random number and grahics
+    rand v1 31
+    draw v1 v2 15
+
+    ; keyboard
+    skp v1  ; skip if pressed
+    sknp v2 ; skip if not pressed
+
+    ; timers and input
+    ld v1 delay
+    ld v1 key
+    ld delay v1
+    ld sound v1
+
+    ; memory and fonts
+    font v1
+    bcd v1
+    ld [i] v1
+    ld v1 [i]
+
+; a data block
+data:
+    .bytes 0x00 0xFF
+```
+
+## Disassembler
+
+The program also ships with a very basic disassembler. It doesn't generate labels or attempt to figure out addresses or
+jump points in any way, it merely spits what it seems line by line. However, the disassembler does guarantee that
+whatever it produces can be recompiled with the assembler.
+
+For example, this program contains a data block:
+
+```assembly
+; program.asm8
+loop: jp loop
+.bytes 0xff
+.bytes 0xff
+.bytes 0x00 0xe0 ; same as the CLS instruction
+```
+
+Attempting to disassemble this program will produce:
+
+```bash
+$ java -jar chip8.java -d program.ch8 -o program.asm8
+$ cat ./program.asm8
+jp 0x200
+.bytes 0xff
+.bytes 0xff
+cls
+```
+
+Note how the last instruction is `cls`, even though in our original program we used a `.bytes` directive. The
+disassembler doesn't understand the structure of the program it's disassembling (as this information isn't really
+available), so when it sees an instruction it doesn't understand it just emits it as a `.bytes` directive.
+
+The idea is, the disassembler is useful enough in trying to reconstruct programs, but it isn't entirely accurate. This
+isn't particularly an issue, as the assembler is still able to reconstruct the program regardless.
 
 ## Optimization
 

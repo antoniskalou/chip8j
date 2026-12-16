@@ -1,0 +1,18 @@
+;=======================
+; Demo the beeper (very annoying!)
+;=======================
+
+.define BEEP_INTERVAL 50
+
+start:
+    ld v0 10
+    ld sound v0
+
+    add v2 BEEP_INTERVAL
+    ld delay v2
+wait:
+    ld v2 delay
+    se v2 0
+    jp wait
+
+    jp start

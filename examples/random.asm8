@@ -1,0 +1,25 @@
+;===================
+; Demo random number generation
+;===================
+
+.define DELAY_TIME 20
+
+start:
+    cls
+
+    rand v0 63
+    rand v1 31
+
+    ld i pixel
+    draw v0 v1 1
+
+    add v2 DELAY_TIME
+    ld delay v2
+wait:
+    ld v2 delay
+    se v2 0
+    jp wait
+
+    jp start
+
+pixel: .bytes 0x80

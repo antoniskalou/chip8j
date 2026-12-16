@@ -1,0 +1,30 @@
+;=============
+; Move a pixel
+;=============
+
+.define START_X 0
+.define START_Y 10
+
+start:
+    cls
+    ld v0 START_X
+    ld v1 START_Y
+
+loop:
+    cls
+    ld i pixel
+    draw v0 v1 1
+
+    add v2 10
+    ld delay v2
+
+wait:
+    ld v2 delay
+    se v2 0
+    jp wait
+
+    add v0 1
+    jp loop
+
+pixel:
+    .bytes 0x80

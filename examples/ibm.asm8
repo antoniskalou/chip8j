@@ -1,0 +1,60 @@
+;=========
+; IBM Logo
+;=========
+
+; Entry point
+start:
+    cls
+
+    ; draw I
+    ld v0 8
+    ld v1 8
+    ld i letter_i
+    draw v0 v1 8
+
+    ; draw B
+    ld v0 20
+    ld v1 8
+    ld i letter_b
+    draw v0 v1 8
+
+    ; draw M
+    ld v0 32
+    ld v1 8
+    ld i letter_m
+    draw v0 v1 8
+
+wait_key:
+    ld v2 key
+    jp start
+
+; Data block
+letter_i:
+    .bytes 0x7C
+    .bytes 0x10
+    .bytes 0x10
+    .bytes 0x10
+    .bytes 0x10
+    .bytes 0x10
+    .bytes 0x7C
+    .bytes 0x00
+
+letter_b:
+    .bytes 0x78
+    .bytes 0x44
+    .bytes 0x44
+    .bytes 0x78
+    .bytes 0x44
+    .bytes 0x44
+    .bytes 0x78
+    .bytes 0x00
+
+letter_m:
+    .bytes 0x42
+    .bytes 0x66
+    .bytes 0x5A
+    .bytes 0x5A
+    .bytes 0x42
+    .bytes 0x42
+    .bytes 0x42
+    .bytes 0x00
