@@ -1,4 +1,4 @@
-package com.antoniskalou.chip8.cpu;
+package com.antoniskalou.chip8.vm.cpu;
 
 public enum Operation {
     CLEAR,

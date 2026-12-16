@@ -1,4 +1,4 @@
-package com.antoniskalou.chip8;
+package com.antoniskalou.chip8.vm;
 
 import java.io.IOException;
 import java.net.URI;

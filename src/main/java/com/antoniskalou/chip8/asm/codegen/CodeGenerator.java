@@ -5,15 +5,15 @@ import com.antoniskalou.chip8.asm.InvalidInstructionException;
 import com.antoniskalou.chip8.asm.Operand;
 import com.antoniskalou.chip8.asm.Statement;
 import com.antoniskalou.chip8.asm.resolver.ResolvedProgram;
-import com.antoniskalou.chip8.cpu.Instruction;
-import com.antoniskalou.chip8.cpu.Operation;
+import com.antoniskalou.chip8.vm.cpu.Instruction;
+import com.antoniskalou.chip8.vm.cpu.Operation;
 
 import java.io.ByteArrayOutputStream;
 import java.util.List;
 
 import static com.antoniskalou.chip8.asm.Operand.immediate;
 import static com.antoniskalou.chip8.asm.Operand.register;
-import static com.antoniskalou.chip8.cpu.Operation.*;
+import static com.antoniskalou.chip8.vm.cpu.Operation.*;
 
 public final class CodeGenerator {
     private CodeGenerator() {

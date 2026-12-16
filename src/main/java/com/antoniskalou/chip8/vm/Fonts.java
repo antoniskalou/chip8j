@@ -1,4 +1,4 @@
-package com.antoniskalou.chip8;
+package com.antoniskalou.chip8.vm;
 
 public final class Fonts {
     public static final byte[] FONTSET = {

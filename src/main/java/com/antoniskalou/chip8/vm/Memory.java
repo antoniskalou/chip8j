@@ -1,4 +1,4 @@
-package com.antoniskalou.chip8;
+package com.antoniskalou.chip8.vm;
 
 import static com.antoniskalou.chip8.Bytes.requireUnsigned;
 

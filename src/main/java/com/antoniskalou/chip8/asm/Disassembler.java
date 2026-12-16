@@ -1,7 +1,7 @@
 package com.antoniskalou.chip8.asm;
 
-import com.antoniskalou.chip8.cpu.Instruction;
-import com.antoniskalou.chip8.cpu.InvalidOpcodeException;
+import com.antoniskalou.chip8.vm.cpu.Instruction;
+import com.antoniskalou.chip8.vm.cpu.InvalidOpcodeException;
 
 import java.util.ArrayList;
 import java.util.List;

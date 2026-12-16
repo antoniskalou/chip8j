@@ -1,4 +1,4 @@
-package com.antoniskalou.chip8.cpu;
+package com.antoniskalou.chip8.vm.cpu;
 
 public final class InvalidOpcodeException extends RuntimeException {
     public InvalidOpcodeException(int opcode) {
