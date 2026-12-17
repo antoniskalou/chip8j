@@ -1,6 +1,10 @@
 package com.antoniskalou.chip8.asm.parser;
 
-import com.antoniskalou.chip8.asm.*;
+import com.antoniskalou.chip8.InvalidInstructionException;
+import com.antoniskalou.chip8.asm.AssemblyException;
+import com.antoniskalou.chip8.asm.Operand;
+import com.antoniskalou.chip8.asm.SourceLine;
+import com.antoniskalou.chip8.asm.Statement;
 
 import java.util.*;
 import java.util.regex.Pattern;
@@ -105,8 +109,8 @@ public final class Parser {
                 .map(token -> {
                     try {
                         return Operand.parse(token);
-                    } catch (InvalidOperandException ex) {
-                        throw new AssemblyException(source, ex);
+                    } catch (InvalidInstructionException e) {
+                        throw new AssemblyException(source, e);
                     }
                 })
                 .toList();

@@ -1,6 +1,9 @@
 package com.antoniskalou.chip8.asm.resolver;
 
-import com.antoniskalou.chip8.asm.*;
+import com.antoniskalou.chip8.InvalidInstructionException;
+import com.antoniskalou.chip8.asm.AssemblyException;
+import com.antoniskalou.chip8.asm.Operand;
+import com.antoniskalou.chip8.asm.Statement;
 import com.antoniskalou.chip8.asm.parser.ParsedLine;
 import com.antoniskalou.chip8.asm.parser.ParsedProgram;
 import com.antoniskalou.chip8.vm.Rom;
@@ -36,7 +39,7 @@ public final class Resolver {
                         addresses.get(i),
                         statement
                 ));
-            } catch (InvalidOperandException e) {
+            } catch (InvalidInstructionException e) {
                 throw new AssemblyException(line.source(), e);
             }
         }
@@ -99,7 +102,7 @@ public final class Resolver {
                 var values = resolveOperands(bytes.values(), symbols);
                 for (var value : values) {
                     if (!(value instanceof Operand.Immediate(_))) {
-                        throw new InvalidOperandException(
+                        throw new InvalidInstructionException(
                                 ".bytes requires numeric values"
                         );
                     }

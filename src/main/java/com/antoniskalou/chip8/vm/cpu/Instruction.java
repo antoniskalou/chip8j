@@ -1,11 +1,13 @@
 package com.antoniskalou.chip8.vm.cpu;
 
+import com.antoniskalou.chip8.InvalidInstructionException;
+
 import static com.antoniskalou.chip8.Bytes.requireUnsigned;
 
 public final class Instruction {
     private int opcode;
 
-    public Instruction(int opcode) throws InvalidOpcodeException {
+    public Instruction(int opcode) throws InvalidInstructionException {
         requireUnsigned(opcode, 16);
         decodeInto(opcode);
     }
