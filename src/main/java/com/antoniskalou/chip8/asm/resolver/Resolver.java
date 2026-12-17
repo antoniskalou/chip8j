@@ -8,7 +8,9 @@ import com.antoniskalou.chip8.asm.parser.ParsedLine;
 import com.antoniskalou.chip8.asm.parser.ParsedProgram;
 import com.antoniskalou.chip8.vm.Rom;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
 
 public final class Resolver {
     private Resolver() {
@@ -76,20 +78,6 @@ public final class Resolver {
                 program.constants(),
                 labels
         );
-    }
-
-    // replace references with their addresses
-    private static String resolveLabels(String line, Map<String, Integer> labels) {
-        var parts = line.split("\\s+");
-
-        for (int i = 0; i < parts.length; i++) {
-            var address = labels.get(parts[i].toLowerCase(Locale.ROOT));
-            if (address != null) {
-                parts[i] = "0x" + Integer.toHexString(address);
-            }
-        }
-
-        return String.join(" ", parts);
     }
 
     private static Statement resolveStatement(Statement statement, SymbolTable symbols) {
