@@ -1,7 +1,7 @@
 package com.antoniskalou.chip8;
 
 /**
- * Indicates an invalid (or unknown) instruction was found.
+ * Indicates an invalid (or unknown) instruction.
  * <p>
  * This could be the result of an invalid opcode, bad instruction parameters,
  * invalid mnemonics, operands, statements, and so on.
