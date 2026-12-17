@@ -2,6 +2,9 @@ package com.antoniskalou.chip8.vm.cpu;
 
 import com.antoniskalou.chip8.InvalidInstructionException;
 
+/**
+ * Represents a 16-bit CHIP-8 operation.
+ */
 public enum Operation {
     CLEAR,
     RETURN,
@@ -39,7 +42,14 @@ public enum Operation {
     WAIT_UNTIL_PRESSED,
     ;
 
-    public static Operation ofOpcode(int opcode) throws InvalidInstructionException {
+    /**
+     * Create a new Operation from an opcode.
+     *
+     * @param opcode The 16-bit CHIP-8 opcode.
+     * @return A valid CHIP-8 operation.
+     * @throws InvalidInstructionException if the opcode is invalid.
+     */
+    public static Operation ofOpcode(int opcode) {
         final int type = opcode >>> 12;
         final int z = opcode & 0xF;
 
@@ -113,6 +123,12 @@ public enum Operation {
         return new InvalidInstructionException("Invalid opcode: 0x%04X".formatted(opcode));
     }
 
+    /**
+     * Returns the Operation as a 16-bit opcode.
+     * <p>
+     * The non-used fields are 0 values, so for example, 0x1000 represents a JUMP.
+     * The last 12-bits being the accepted "operand" of the operation.
+     */
     public int toOpcode() {
         return switch (this) {
             case CLEAR -> 0x00E0;

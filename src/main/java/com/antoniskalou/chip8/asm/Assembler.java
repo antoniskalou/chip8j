@@ -13,5 +13,4 @@ public final class Assembler {
         var resolved = Resolver.resolve(parsed);
         return CodeGenerator.generate(resolved);
     }
-
 }

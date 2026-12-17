@@ -1,13 +1,17 @@
 package com.antoniskalou.chip8.vm.cpu;
 
-import com.antoniskalou.chip8.InvalidInstructionException;
-
 import static com.antoniskalou.chip8.Bytes.requireUnsigned;
 
 public final class Instruction {
     private int opcode;
 
-    public Instruction(int opcode) throws InvalidInstructionException {
+    /**
+     * Create a new CHIP-8 Instruction.
+     *
+     * @param opcode The 16-bit opcode of the instruction.
+     * @throws com.antoniskalou.chip8.InvalidInstructionException if the opcode is invalid.
+     */
+    public Instruction(int opcode) {
         requireUnsigned(opcode, 16);
         decodeInto(opcode);
     }
@@ -79,6 +83,13 @@ public final class Instruction {
                 .formatted(op(), x(), y(), n(), nn(), nnn());
     }
 
+    /**
+     * Mutably update the instruction with a new opcode.
+     * <p>
+     * Intended to be used internally by the CPU, not as an external API.
+     *
+     * @throws com.antoniskalou.chip8.InvalidInstructionException if the opcode is invalid.
+     */
     void decodeInto(int opcode) {
         // verify that the opcode actually exists, throw early
         Operation.ofOpcode(opcode);

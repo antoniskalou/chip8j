@@ -8,7 +8,7 @@ public record SymbolTable(
         Map<String, Integer> constants,
         Map<String, Integer> labels
 ) {
-    int lookup(String name) throws InvalidInstructionException {
+    int lookup(String name) {
         var constant = constants.get(name);
 
         if (constant != null) {
