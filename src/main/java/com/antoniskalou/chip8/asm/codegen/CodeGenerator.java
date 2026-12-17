@@ -11,8 +11,7 @@ import com.antoniskalou.chip8.vm.cpu.Operation;
 import java.io.ByteArrayOutputStream;
 import java.util.List;
 
-import static com.antoniskalou.chip8.asm.Operand.immediate;
-import static com.antoniskalou.chip8.asm.Operand.register;
+import static com.antoniskalou.chip8.asm.Operand.*;
 import static com.antoniskalou.chip8.vm.cpu.Operation.*;
 
 public final class CodeGenerator {
@@ -23,22 +22,21 @@ public final class CodeGenerator {
         var output = new ByteArrayOutputStream();
 
         for (var line : program.lines()) {
-            switch (line.statement()) {
-                case Statement.Instruction statement -> {
-                    try {
+            try {
+                switch (line.statement()) {
+                    case Statement.Instruction statement -> {
                         var opcode = encodeInstruction(statement).opcode();
                         writeOpcode(output, opcode);
-                    } catch (Exception e) {
-                        throw new AssemblyException(line.source(), e);
+                    }
+                    case Statement.Bytes bytes -> {
+                        for (var value : bytes.values()) {
+                            output.write(immediate8(value));
+                        }
                     }
                 }
-                case Statement.Bytes bytes -> {
-                    for (var value : bytes.values()) {
-                        output.write(Operand.immediate(value));
-                    }
-                }
+            } catch (InvalidInstructionException | IllegalArgumentException e) {
+                throw new AssemblyException(line.source(), e);
             }
-            ;
         }
 
         return output.toByteArray();
@@ -91,7 +89,7 @@ public final class CodeGenerator {
             case "draw" -> Instruction.xyn(DRAW,
                     register(operand(operands, 0)),
                     register(operand(operands, 1)),
-                    immediate(operand(operands, 2))
+                    immediate8(operand(operands, 2))
             );
 
             default -> throw new InvalidInstructionException("Unknown instruction: " + statement.mnemonic());

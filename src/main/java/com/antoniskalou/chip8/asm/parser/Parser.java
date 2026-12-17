@@ -117,6 +117,7 @@ public final class Parser {
 
         if (mnemonic.equals(".bytes")) {
             if (operands.isEmpty()) {
+                // fixme: duplicate check with Bytes constructor, but different exception
                 throw error(source, ".bytes requires at least one value");
             }
 
@@ -127,9 +128,6 @@ public final class Parser {
     }
 
     private static AssemblyException error(SourceLine source, String message) {
-        return new AssemblyException(
-                source,
-                new InvalidInstructionException(message)
-        );
+        return new AssemblyException(source, new InvalidInstructionException(message));
     }
 }

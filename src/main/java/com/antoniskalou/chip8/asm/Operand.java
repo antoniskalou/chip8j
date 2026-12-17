@@ -1,5 +1,6 @@
 package com.antoniskalou.chip8.asm;
 
+import com.antoniskalou.chip8.Bytes;
 import com.antoniskalou.chip8.InvalidInstructionException;
 
 import java.util.Locale;
@@ -60,6 +61,16 @@ public sealed interface Operand {
         }
 
         throw new InvalidInstructionException("Invalid immediate operand: " + operand.toString());
+    }
+
+    static byte immediate8(Operand operand) {
+        int value = immediate(operand);
+        if (!Bytes.isUnsigned(value, 8)) {
+            throw new InvalidInstructionException(
+                    "Immediate operand is larger than 8-bits: " + value
+            );
+        }
+        return (byte) value;
     }
 
     record Register(int index) implements Operand {

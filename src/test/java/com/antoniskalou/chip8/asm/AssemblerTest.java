@@ -1,6 +1,5 @@
 package com.antoniskalou.chip8.asm;
 
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -98,13 +97,13 @@ class AssemblerTest {
         assertTrue(e.getMessage().contains(".bytes requires at least one value"));
     }
 
-    @Disabled("Until we fix assembler validation")
     @Test
     void bytesDirectiveWithInvalidValueFormat() {
         var tests = new String[]{
                 // too large
+                "0x100",
                 "0x1000",
-                "4096",
+                "256",
                 // invalid format
                 "-10",
                 "0b1000",
@@ -114,13 +113,10 @@ class AssemblerTest {
         };
 
         for (var input : tests) {
-            var e = assertThrows(
-                    AssemblyException.class,
-                    () -> Assembler.assemble(".bytes " + input),
-                    input
-            );
+            var line = ".bytes " + input;
+            var e = assertThrows(AssemblyException.class, () -> Assembler.assemble(line), input);
             assertEquals(1, e.lineNumber());
-            assertEquals(input, e.sourceLine());
+            assertEquals(line, e.sourceLine());
         }
     }
 
