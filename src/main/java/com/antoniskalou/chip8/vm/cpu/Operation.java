@@ -1,5 +1,7 @@
 package com.antoniskalou.chip8.vm.cpu;
 
+import com.antoniskalou.chip8.InvalidInstructionException;
+
 public enum Operation {
     CLEAR,
     RETURN,
@@ -37,7 +39,7 @@ public enum Operation {
     WAIT_UNTIL_PRESSED,
     ;
 
-    public static Operation ofOpcode(int opcode) throws InvalidOpcodeException {
+    public static Operation ofOpcode(int opcode) throws InvalidInstructionException {
         final int type = opcode >>> 12;
         final int z = opcode & 0xF;
 
@@ -107,8 +109,8 @@ public enum Operation {
         };
     }
 
-    private static InvalidOpcodeException invalidOpcode(int opcode) {
-        return new InvalidOpcodeException(opcode);
+    private static InvalidInstructionException invalidOpcode(int opcode) {
+        return new InvalidInstructionException("Invalid opcode: 0x%04X".formatted(opcode));
     }
 
     public int toOpcode() {

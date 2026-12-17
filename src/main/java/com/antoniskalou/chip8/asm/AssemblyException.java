@@ -1,5 +1,9 @@
 package com.antoniskalou.chip8.asm;
 
+/**
+ * Exception thrown in the context of the assembler/disassembler. Contains
+ * information about the source of the error in an assembly file.
+ */
 public final class AssemblyException extends RuntimeException {
     private final int lineNumber;
     private final String sourceLine;

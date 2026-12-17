@@ -1,7 +1,7 @@
 package com.antoniskalou.chip8.asm;
 
+import com.antoniskalou.chip8.InvalidInstructionException;
 import com.antoniskalou.chip8.vm.cpu.Instruction;
-import com.antoniskalou.chip8.vm.cpu.InvalidOpcodeException;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -22,7 +22,7 @@ public final class Disassembler {
             int opcode = ((source[i] & 0xFF) << 8) | (source[i + 1] & 0xFF);
             try {
                 lines.add(instructionToString(new Instruction(opcode)));
-            } catch (InvalidOpcodeException _) {
+            } catch (InvalidInstructionException _) {
                 // probably some kind of data-block or unsupported opcode, make it a data block
                 // and hope for the best; at least it will cleanly assemble.
                 emitBytes(lines, source[i], source[i + 1]);

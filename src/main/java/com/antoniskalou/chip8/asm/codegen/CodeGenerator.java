@@ -1,7 +1,7 @@
 package com.antoniskalou.chip8.asm.codegen;
 
+import com.antoniskalou.chip8.InvalidInstructionException;
 import com.antoniskalou.chip8.asm.AssemblyException;
-import com.antoniskalou.chip8.asm.InvalidInstructionException;
 import com.antoniskalou.chip8.asm.Operand;
 import com.antoniskalou.chip8.asm.Statement;
 import com.antoniskalou.chip8.asm.resolver.ResolvedProgram;

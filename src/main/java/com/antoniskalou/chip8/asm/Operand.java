@@ -1,5 +1,7 @@
 package com.antoniskalou.chip8.asm;
 
+import com.antoniskalou.chip8.InvalidInstructionException;
+
 import java.util.Locale;
 import java.util.regex.Pattern;
 
@@ -39,8 +41,8 @@ public sealed interface Operand {
             if (IDENTIFIER_PATTERN.matcher(token).matches()) {
                 return new SymbolReference(token.toLowerCase(Locale.ROOT));
             }
-            
-            throw new InvalidOperandException("Invalid operand format: " + token, e);
+
+            throw new InvalidInstructionException("Invalid operand format: " + token, e);
         }
     }
 
@@ -49,7 +51,7 @@ public sealed interface Operand {
             return index;
         }
 
-        throw new InvalidOperandException("Invalid register operand: " + operand.toString());
+        throw new InvalidInstructionException("Invalid register operand: " + operand.toString());
     }
 
     static int immediate(Operand operand) {
@@ -57,7 +59,7 @@ public sealed interface Operand {
             return value;
         }
 
-        throw new InvalidOperandException("Invalid immediate operand: " + operand.toString());
+        throw new InvalidInstructionException("Invalid immediate operand: " + operand.toString());
     }
 
     record Register(int index) implements Operand {

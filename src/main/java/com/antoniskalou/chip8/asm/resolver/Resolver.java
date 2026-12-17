@@ -1,11 +1,16 @@
 package com.antoniskalou.chip8.asm.resolver;
 
-import com.antoniskalou.chip8.asm.*;
+import com.antoniskalou.chip8.InvalidInstructionException;
+import com.antoniskalou.chip8.asm.AssemblyException;
+import com.antoniskalou.chip8.asm.Operand;
+import com.antoniskalou.chip8.asm.Statement;
 import com.antoniskalou.chip8.asm.parser.ParsedLine;
 import com.antoniskalou.chip8.asm.parser.ParsedProgram;
 import com.antoniskalou.chip8.vm.Rom;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
 
 public final class Resolver {
     private Resolver() {
@@ -36,7 +41,7 @@ public final class Resolver {
                         addresses.get(i),
                         statement
                 ));
-            } catch (InvalidOperandException e) {
+            } catch (InvalidInstructionException e) {
                 throw new AssemblyException(line.source(), e);
             }
         }
@@ -75,20 +80,6 @@ public final class Resolver {
         );
     }
 
-    // replace references with their addresses
-    private static String resolveLabels(String line, Map<String, Integer> labels) {
-        var parts = line.split("\\s+");
-
-        for (int i = 0; i < parts.length; i++) {
-            var address = labels.get(parts[i].toLowerCase(Locale.ROOT));
-            if (address != null) {
-                parts[i] = "0x" + Integer.toHexString(address);
-            }
-        }
-
-        return String.join(" ", parts);
-    }
-
     private static Statement resolveStatement(Statement statement, SymbolTable symbols) {
         return switch (statement) {
             case Statement.Instruction instruction -> new Statement.Instruction(
@@ -99,7 +90,7 @@ public final class Resolver {
                 var values = resolveOperands(bytes.values(), symbols);
                 for (var value : values) {
                     if (!(value instanceof Operand.Immediate(_))) {
-                        throw new InvalidOperandException(
+                        throw new InvalidInstructionException(
                                 ".bytes requires numeric values"
                         );
                     }
