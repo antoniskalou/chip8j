@@ -5,13 +5,18 @@ public final class Bytes {
     }
 
     public static void requireUnsigned(int value, int bits) {
-        final int max = (1 << bits) - 1;
-
-        if (value < 0 || value > max) {
+        if (!isUnsigned(value, bits)) {
             throw new IllegalArgumentException(
-                    "Value must be between 0 and %d, got %d".formatted(max, value)
+                    "Value must be between 0 and %d, got %d".formatted(max(bits), value)
             );
         }
     }
 
+    public static boolean isUnsigned(int value, int bits) {
+        return value >= 0 && value <= max(bits);
+    }
+
+    public static int max(int bits) {
+        return (1 << bits) - 1;
+    }
 }
