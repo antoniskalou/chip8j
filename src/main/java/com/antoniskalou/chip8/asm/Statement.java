@@ -33,7 +33,7 @@ public sealed interface Statement {
     record Bytes(List<Operand> values) implements Statement {
         public Bytes {
             if (values.isEmpty()) {
-                throw new IllegalArgumentException(".bytes requires at least one value");
+                throw new IllegalArgumentException("byte declaration requires at least one value");
             }
         }
 

@@ -14,7 +14,6 @@ public final class Parser {
             Pattern.compile("\\b[A-Za-z_][A-Za-z0-9_]*\\b");
 
     private Parser() {
-
     }
 
     public static ParsedProgram parse(String source) {
@@ -117,7 +116,6 @@ public final class Parser {
 
         if (mnemonic.equals(".bytes")) {
             if (operands.isEmpty()) {
-                // fixme: duplicate check with Bytes constructor, but different exception
                 throw error(source, ".bytes requires at least one value");
             }
 

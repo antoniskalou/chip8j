@@ -6,6 +6,9 @@ import com.antoniskalou.chip8.InvalidInstructionException;
 import java.util.Locale;
 import java.util.regex.Pattern;
 
+import static com.antoniskalou.chip8.Bytes.requireUnsigned;
+import static java.util.Objects.requireNonNull;
+
 public sealed interface Operand {
     Pattern REGISTER_PATTERN = Pattern.compile("v\\s*(.+)\\s*");
     Pattern INDIRECT_INDEX_PATTERN = Pattern.compile("\\[\\s*[iI]\\s*]");
@@ -13,6 +16,14 @@ public sealed interface Operand {
             Pattern.compile("[A-Za-z_][A-Za-z0-9_]*");
 
     static Operand parse(String token) {
+        try {
+            return parseOperand(token);
+        } catch (IllegalArgumentException e) {
+            throw new InvalidInstructionException("Invalid operand: " + token, e);
+        }
+    }
+
+    private static Operand parseOperand(String token) {
         var matcher = REGISTER_PATTERN.matcher(token);
         if (matcher.matches()) {
             return new Register(
@@ -74,9 +85,15 @@ public sealed interface Operand {
     }
 
     record Register(int index) implements Operand {
+        public Register {
+            requireUnsigned(index, 4);
+        }
     }
 
     record Immediate(int value) implements Operand {
+        public Immediate {
+            requireUnsigned(value, 12);
+        }
     }
 
     record Index() implements Operand {
@@ -95,5 +112,11 @@ public sealed interface Operand {
     }
 
     record SymbolReference(String name) implements Operand {
+        public SymbolReference {
+            requireNonNull(name);
+            if (name.isBlank()) {
+                throw new IllegalArgumentException("Blank symbol reference name not allowed");
+            }
+        }
     }
 }
