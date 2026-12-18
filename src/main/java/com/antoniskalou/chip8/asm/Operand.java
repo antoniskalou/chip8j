@@ -26,9 +26,7 @@ public sealed interface Operand {
     private static Operand parseOperand(String token) {
         var matcher = REGISTER_PATTERN.matcher(token);
         if (matcher.matches()) {
-            return new Register(
-                    Integer.decode(matcher.group(1))
-            );
+            return new Register(decodeRegister(matcher.group(1)));
         }
 
         if (INDIRECT_INDEX_PATTERN.matcher(token).matches()) {
@@ -55,6 +53,22 @@ public sealed interface Operand {
             }
 
             throw new InvalidInstructionException("Invalid operand format: " + token, e);
+        }
+    }
+
+    // there's an edge-case for register: it shouldn't allow the 0xFF format, it should
+    // either allow a plain decimal (v15) or a plain hex value (vf/VF).
+    private static int decodeRegister(String token) {
+        try {
+            return Integer.parseUnsignedInt(token, 16);
+        } catch (NumberFormatException _) {
+            // try decimal format instead...
+        }
+
+        try {
+            return Integer.parseUnsignedInt(token, 10);
+        } catch (NumberFormatException e) {
+            throw new InvalidInstructionException("Invalid register format: " + token, e);
         }
     }
 

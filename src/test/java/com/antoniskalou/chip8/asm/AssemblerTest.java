@@ -1,5 +1,8 @@
 package com.antoniskalou.chip8.asm;
 
+import com.antoniskalou.chip8.Bytes;
+import com.antoniskalou.chip8.vm.cpu.Instruction;
+import com.antoniskalou.chip8.vm.cpu.Operation;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -18,9 +21,24 @@ class AssemblerTest {
     void allOpcodes() {
         for (var test : Opcodes.CASES) {
             var bytes = Assembler.assemble(test.assembly());
-            int opcode = ((bytes[0] & 0xFF) << 8) | (bytes[1] & 0xFF);
+            int opcode = Bytes.pack(bytes);
             assertHexEquals(test.opcode(), opcode, test.toString());
         }
+    }
+
+    @Test
+    void hexForVRegister() {
+        var bytes = Assembler.assemble("ld vf 1");
+        int opcode = Bytes.pack(bytes);
+        assertHexEquals(
+                Instruction.xnn(Operation.SET, 15, 1).opcode(),
+                opcode,
+                "ld vf 1"
+        );
+
+        // invalid format
+        assertThrows(AssemblyException.class, () ->
+                Assembler.assemble("ld vff 1"));
     }
 
     @Test
