@@ -1,7 +1,6 @@
 package com.antoniskalou.chip8.vm;
 
 import com.antoniskalou.chip8.vm.cpu.Cpu;
-import joptsimple.internal.Strings;
 
 public final class VmException extends RuntimeException {
     private final Cpu.State state;
@@ -42,7 +41,7 @@ public final class VmException extends RuntimeException {
                 formatValue(state.sp(), 2),
                 formatValue(state.dt(), 2),
                 formatValue(state.st(), 2),
-                Strings.join(registers, Strings.LINE_SEPARATOR)
+                String.join("\n", registers)
         );
     }
 
