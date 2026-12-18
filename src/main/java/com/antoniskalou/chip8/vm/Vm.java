@@ -1,5 +1,6 @@
 package com.antoniskalou.chip8.vm;
 
+import com.antoniskalou.chip8.InvalidInstructionException;
 import com.antoniskalou.chip8.vm.cpu.Cpu;
 
 import javax.sound.sampled.LineUnavailableException;
@@ -55,6 +56,8 @@ public final class Vm {
             }
         } catch (LineUnavailableException e) {
             throw new IOException(e);
+        } catch (InvalidInstructionException e) {
+            throw new VmException(cpu.state(), e);
         }
     }
 
@@ -104,6 +107,7 @@ public final class Vm {
         try {
             Thread.sleep(TimeUnit.NANOSECONDS.toMillis(remaining));
         } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
             throw new RuntimeException(e);
         }
     }

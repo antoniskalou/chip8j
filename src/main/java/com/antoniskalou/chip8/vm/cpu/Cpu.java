@@ -6,6 +6,7 @@ import com.antoniskalou.chip8.vm.Screen;
 import java.util.random.RandomGenerator;
 
 import static com.antoniskalou.chip8.vm.cpu.Operation.DRAW;
+import static java.util.Objects.requireNonNull;
 
 public final class Cpu {
     private static final int NUM_REGS = 16;
@@ -31,6 +32,18 @@ public final class Cpu {
     public Cpu(Memory memory, Screen screen) {
         this.memory = memory;
         this.screen = screen;
+    }
+
+    public State state() {
+        return new State(
+                currentInstruction,
+                v.clone(),
+                i,
+                pc,
+                sp,
+                dt,
+                st
+        );
     }
 
     public void pressKey(int key, boolean pressed) {
@@ -217,6 +230,21 @@ public final class Cpu {
             }
             case WAIT_UNTIL_PRESSED -> keyWait.start(key -> v[x] = key);
             default -> throw new IllegalStateException("unsupported operation: " + inst.op());
+        }
+    }
+
+    public record State(
+            Instruction lastInstruction,
+            int[] v,
+            int i,
+            int pc,
+            int sp,
+            int dt,
+            int st
+    ) {
+        public State {
+            requireNonNull(lastInstruction);
+            requireNonNull(v);
         }
     }
 }
