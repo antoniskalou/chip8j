@@ -42,6 +42,17 @@ class AssemblerTest {
     }
 
     @Test
+    void vRegisterParsesDecimalFirst() {
+        var bytes = Assembler.assemble("ld v15 1");
+        int opcode = Bytes.pack(bytes);
+        assertHexEquals(
+                Instruction.xnn(Operation.SET, 15, 1).opcode(),
+                opcode,
+                "ld v15 1"
+        );
+    }
+
+    @Test
     void simpleProgram() {
         String program = """
                 .define N_ROWS 5

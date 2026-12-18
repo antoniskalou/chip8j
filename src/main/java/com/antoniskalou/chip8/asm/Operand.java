@@ -60,13 +60,13 @@ public sealed interface Operand {
     // either allow a plain decimal (v15) or a plain hex value (vf/VF).
     private static int decodeRegister(String token) {
         try {
-            return Integer.parseUnsignedInt(token, 16);
+            return Integer.parseUnsignedInt(token, 10);
         } catch (NumberFormatException _) {
-            // try decimal format instead...
+            // try hex instead...
         }
 
         try {
-            return Integer.parseUnsignedInt(token, 10);
+            return Integer.parseUnsignedInt(token, 16);
         } catch (NumberFormatException e) {
             throw new InvalidInstructionException("Invalid register format: " + token, e);
         }
