@@ -37,6 +37,14 @@ public final class Bytes {
         return pack(values);
     }
 
+    /**
+     * Same as isUnsigned, but throws an exception.
+     *
+     * @param value The value to check.
+     * @param bits  The expected bit-size of the value.
+     * @throws IllegalArgumentException if the value is not unsigned or has a value larger
+     *                                  than its bit size.
+     */
     public static void requireUnsigned(int value, int bits) {
         if (!isUnsigned(value, bits)) {
             throw new IllegalArgumentException(
@@ -45,10 +53,27 @@ public final class Bytes {
         }
     }
 
+    /**
+     * Returns true if the value is unsigned and doesn't exceed the given bit size.
+     *
+     * @param value The value to check.
+     * @param bits  The expected bit-size of the value.
+     * @return true if the value is unsigned
+     */
     public static boolean isUnsigned(int value, int bits) {
         return value >= 0 && value <= max(bits);
     }
 
+    /**
+     * Return the maximum value allowed for the given number of bits.
+     * <p>
+     * For example:
+     * max(4) == 15
+     * max(8) == 255
+     *
+     * @param bits The number of bits.
+     * @return The maximum value.
+     */
     public static int max(int bits) {
         return (1 << bits) - 1;
     }

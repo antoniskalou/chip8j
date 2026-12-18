@@ -1,5 +1,6 @@
 package com.antoniskalou.chip8.asm;
 
+import com.antoniskalou.chip8.Bytes;
 import com.antoniskalou.chip8.InvalidInstructionException;
 import com.antoniskalou.chip8.vm.cpu.Instruction;
 
@@ -19,7 +20,7 @@ public final class Disassembler {
                 break;
             }
 
-            int opcode = ((source[i] & 0xFF) << 8) | (source[i + 1] & 0xFF);
+            int opcode = Bytes.pack(source[i], source[i + 1]);
             try {
                 lines.add(instructionToString(new Instruction(opcode)));
             } catch (InvalidInstructionException _) {
