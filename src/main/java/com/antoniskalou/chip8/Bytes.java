@@ -26,6 +26,17 @@ public final class Bytes {
         return packed;
     }
 
+    /**
+     * @see pack(int...)
+     */
+    public static int pack(byte... bytes) {
+        int[] values = new int[bytes.length];
+        for (int i = 0; i < bytes.length; i++) {
+            values[i] = bytes[i] & 0xFF;
+        }
+        return pack(values);
+    }
+
     public static void requireUnsigned(int value, int bits) {
         if (!isUnsigned(value, bits)) {
             throw new IllegalArgumentException(
