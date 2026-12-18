@@ -5,7 +5,7 @@ plugins {
 }
 
 group = "org.antoniskalou.chip8"
-version = "0.2.1-SNAPSHOT"
+version = "0.2.2"
 
 repositories {
     mavenCentral()
