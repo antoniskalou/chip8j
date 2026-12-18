@@ -4,6 +4,28 @@ public final class Bytes {
     private Bytes() {
     }
 
+    /**
+     * Pack bytes together, preserving big-endianness.
+     *
+     * @param bytes The bytes to pack
+     * @return The packed integer.
+     * @throws IllegalArgumentException if the bytes being packed exceed 32-bits.
+     */
+    public static int pack(int... bytes) {
+        if (bytes.length == 0 || bytes.length > 4) {
+            throw new IllegalArgumentException(
+                    "Can not pack %d bytes into a 32-bit integer".formatted(bytes.length)
+            );
+        }
+
+        // start at the end for BE
+        int packed = 0;
+        for (int b : bytes) {
+            packed = (packed << 8) | (b & 0xFF);
+        }
+        return packed;
+    }
+
     public static void requireUnsigned(int value, int bits) {
         if (!isUnsigned(value, bits)) {
             throw new IllegalArgumentException(

@@ -2,10 +2,26 @@ package com.antoniskalou.chip8;
 
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 
 class BytesTest {
+    @Test
+    void pack4Bytes() {
+        int packed = Bytes.pack(0xDE, 0xAD, 0xBE, 0xEF);
+        assertEquals(0xDEADBEEF, packed);
+    }
+
+    @Test
+    void packTooManyBytes() {
+        assertThrows(IllegalArgumentException.class, () ->
+                Bytes.pack(0xAA, 0xBB, 0xCC, 0xDD, 0xEE));
+    }
+
+    @Test
+    void packNoBytes() {
+        assertThrows(IllegalArgumentException.class, Bytes::pack);
+    }
+
     @Test
     void requireUnsignedValidValues() {
         int[][] tests = {
