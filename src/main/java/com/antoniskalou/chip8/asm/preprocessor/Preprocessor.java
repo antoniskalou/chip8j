@@ -13,7 +13,7 @@ public final class Preprocessor {
     private Preprocessor() {
     }
 
-    public static List<SourceLine> process(Path sourcePath) throws IOException {
+    public static List<SourceLine> process(Path sourcePath, List<Path> dirs) throws IOException {
         var lines = Files.readAllLines(sourcePath);
         var sources = new ArrayList<SourceLine>(lines.size());
 
@@ -23,7 +23,7 @@ public final class Preprocessor {
 
             if (content.contains(".include")) {
                 try {
-                    sources.addAll(parseInclude(content));
+                    sources.addAll(parseInclude(content, dirs));
                 } catch (IOException | IllegalArgumentException e) {
                     throw new AssemblyException(sourcePath, i + 1, original, e);
                 }
@@ -36,18 +36,37 @@ public final class Preprocessor {
         return sources;
     }
 
-    private static List<SourceLine> parseInclude(String content) throws IOException {
+    private static String removeComments(String line) {
+        return line.replaceFirst(";.*$", "").strip();
+    }
+
+    private static List<SourceLine> parseInclude(String content, List<Path> dirs) throws IOException {
         var parts = content.split("\\s+", 2);
 
         if (parts.length != 2) {
             throw new IllegalArgumentException("Invalid .include format: no path specified as parameter");
         }
 
-        var path = Path.of(parts[1]);
-        return process(path);
+        var wantedPath = Path.of(parts[1]);
+        var foundPath = searchForInclude(wantedPath, dirs);
+        if (foundPath == null) {
+            throw new IOException("Could not find .include file: " + wantedPath);
+        }
+
+        return process(foundPath, dirs);
     }
 
-    private static String removeComments(String line) {
-        return line.replaceFirst(";.*$", "").strip();
+    // return is nullable if not found
+    private static Path searchForInclude(Path sourceFile, List<Path> dirs) throws IOException {
+        var found = dirs.stream()
+                .map(dir -> dir.resolve(sourceFile).normalize())
+                .filter(Files::isRegularFile)
+                .toList();
+
+        if (found.size() > 1) {
+            throw new IOException("Duplicate include files for " + sourceFile + ": " + found);
+        }
+
+        return found.isEmpty() ? null : found.getFirst();
     }
 }
