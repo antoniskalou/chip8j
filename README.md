@@ -186,9 +186,9 @@ $ java -jar chip8.jar main.ch8
 Note that the include directive pull the import wherever it is placed, so if we had put it at the top of the file like
 so:
 
-```bash
-$ cat main.asm8
-; crashes instantly, invalid opcode 0xFF00
+```assembly
+; main.asm8
+; compiles, but crashes instantly; invalid opcode 0xFF00
 .include lib.asm8
 
 start:
@@ -196,6 +196,9 @@ start:
     ld i sprite
     call draw
     jp start
+```
+
+```bash
 $ java -jar chip8.jar -s main.asm8 -o main.ch8
 $ java -jar chip8.jar main.ch8
 Exception in thread "main" com.antoniskalou.chip8.vm.VmException: Invalid opcode: 0xFF00
@@ -265,6 +268,9 @@ The idea is, the disassembler is useful enough in trying to reconstruct programs
 isn't particularly an issue, as the assembler is still able to reconstruct the program regardless.
 
 ## Optimization
+
+**Note: Some of the code below is outdated, things have changed a bit since I wrote it, but the concepts apply
+regardless.**
 
 The first step to optimization is always profiling. The Java Flight Recorder was used to profile memory allocations
 throughout the program.
