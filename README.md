@@ -12,8 +12,8 @@ I primarily used this project to become familiar with JDK 25 and practice my [pr
 skills. Some of the code in this project may be a little inelegant, but this is primarily in attempt to reduce memory
 allocations.
 
-I then ended up also implementing an assembler just for fun, this also allowed me to experiment with Java's error
-handling techniques and make extensive use of records and sealed interfaces.
+I then ended up also implementing an [assembler](#assembler) just for fun, this also allowed me to experiment with
+Java's error handling techniques and make extensive use of records and sealed interfaces.
 
 ## Implementation
 
@@ -146,7 +146,7 @@ data:
 
 #### Usage
 
-You can include another assembly file into your main program by using the `.includes` directive. This imports the given
+You can include another assembly file into your main program by using the `.include` directive. This imports the given
 file, line by line, into your program.
 
 For example:
@@ -165,7 +165,6 @@ draw:
     ret
     
 ; main.asm8
-
 start:
     cls
     ld i sprite
@@ -183,7 +182,7 @@ $ java -jar chip8.jar main.ch8
 # happy times
 ```
 
-Note that the include directive pull the import wherever it is placed, so if we had put it at the top of the file like
+Note that the include directive pulls the import wherever it is placed, so if we had put it at the top of the file like
 so:
 
 ```assembly
