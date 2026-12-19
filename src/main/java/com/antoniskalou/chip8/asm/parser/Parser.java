@@ -16,11 +16,11 @@ public final class Parser {
     private Parser() {
     }
 
-    public static ParsedProgram parse(String source) {
+    public static ParsedProgram parse(List<SourceLine> sources) {
         var parsedLines = new ArrayList<ParsedLine>();
         var constants = new HashMap<String, Integer>();
 
-        for (var sourceLine : parseSourceLines(source)) {
+        for (var sourceLine : sources) {
             var content = sourceLine.content();
             if (content.isBlank()) {
                 continue;
@@ -57,18 +57,6 @@ public final class Parser {
         }
 
         return new ParsedProgram(parsedLines, constants);
-    }
-
-    public static List<SourceLine> parseSourceLines(String source) {
-        var lines = source.lines().toList();
-
-        var sources = new ArrayList<SourceLine>(lines.size());
-        for (int i = 0; i < lines.size(); i++) {
-            var original = lines.get(i);
-            var content = original.replaceFirst(";.*$", "").strip();
-            sources.add(new SourceLine(i + 1, original, content));
-        }
-        return sources;
     }
 
     private static void parseDefine(SourceLine source, Map<String, Integer> constants) {

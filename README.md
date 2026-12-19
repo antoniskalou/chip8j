@@ -77,8 +77,8 @@ java -jar chip8.jar -s examples/simple.asm8 -o simple.ch8
 You can see examples of various ROM's in the [examples](examples/) directory, or if you're interested in the
 nitty-gritty details you can check the test cases in [Opcodes](src/test/java/com/antoniskalou/chip8/asm/Opcodes.java).
 
-The assembler comes with support for labels, data blocks and constant definitions. Below is a listing of all directives
-and instructions.
+The assembler comes with support for labels, data blocks, constant definitions, and importing from other source files.
+Below is a listing of all directives and instructions.
 
 ```assembly
 ; comments are with ;
@@ -137,6 +137,97 @@ label:
 ; a data block
 data:
     .bytes 0x00 0xFF
+    
+; include contents of another assembly file into this one
+.include my_lib.asm8
+```
+
+### Includes
+
+#### Usage
+
+You can include another assembly file into your main program by using the `.includes` directive. This imports the given
+file, line by line, into your program.
+
+For example:
+
+```assembly
+; lib.asm8
+.define POS_X 10
+.define POS_Y 20
+
+sprite: .bytes 0xFF 0x00
+
+draw:
+    ld v0 POS_X
+    ld v1 POS_Y
+    draw v0 v1 1
+    ret
+    
+; main.asm8
+
+start:
+    cls
+    ld i sprite
+    call draw
+    jp start
+    
+.include lib.asm8
+```
+
+This will compile and run just fine, as you'd expect:
+
+```bash
+$ java -jar chip8.jar -s main.asm8 -o main.ch8
+$ java -jar chip8.jar main.ch8
+# happy times
+```
+
+Note that the include directive pull the import wherever it is placed, so if we had put it at the top of the file like
+so:
+
+```bash
+$ cat main.asm8
+; crashes instantly, invalid opcode 0xFF00
+.include lib.asm8
+
+start:
+    cls
+    ld i sprite
+    call draw
+    jp start
+$ java -jar chip8.jar -s main.asm8 -o main.ch8
+$ java -jar chip8.jar main.ch8
+Exception in thread "main" com.antoniskalou.chip8.vm.VmException: Invalid opcode: 0xFF00
+# ...
+```
+
+This fails because it attempts to execute the data block in `lib.asm8` first, as it is the first outputted opcode that
+the VM encounters.
+
+#### Paths
+
+Currently `.include` will only look for files relative to the current working directory of the assembler. It will not
+recurse any directories or in any way try and resolve the paths, what you give it is what you get.
+
+```bash
+$ ls -l
+main.asm8
+src/
+$ cat main.asm8
+.include src/my_include.asm8
+$ java -jar chip8.jar -s main.asm8 -o main.ch8
+$ # works fine
+$ cd src
+$ java -jar chip8.jar -s ../main.asm8 -o main.ch8
+Exception in thread "main" com.antoniskalou.chip8.asm.AssemblyException: ../main.asm8 [line 1]: my_include.asm8
+        .include my_include.asm8
+        at com.antoniskalou.chip8.asm.preprocessor.Preprocessor.process(Preprocessor.java:28)
+        at com.antoniskalou.chip8.asm.Assembler.assemble(Assembler.java:17)
+        at com.antoniskalou.chip8.Main.assemble(Main.java:31)
+        at com.antoniskalou.chip8.Main.main(Main.java:18)
+Caused by: java.nio.file.NoSuchFileException: my_include.asm8 # can't find it
+# ...
 ```
 
 ## Disassembler
