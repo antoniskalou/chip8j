@@ -7,7 +7,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
 import static com.antoniskalou.chip8.asm.AssemblerUtil.assemble;
 import static com.antoniskalou.chip8.asm.AssemblerUtil.writeSourceFile;
@@ -224,5 +226,44 @@ class AssemblerTest {
         assertEquals(1, e.lineNumber());
         assertEquals(".include", e.sourceLine());
         assertEquals(mainPath, e.sourcePath());
+    }
+
+    @Test
+    void includeDirectiveWithIncludeDirs() throws IOException {
+        var includeDir = tempDir.resolve("include");
+        Files.createDirectory(includeDir);
+
+        var includePath = writeSourceFile(
+                includeDir,
+                "include-",
+                ".define N 10"
+        );
+
+        // use the plain filename, should work as the dir is included
+        var mainPath = writeSourceFile(tempDir, "main-", """
+                .include %s
+                .bytes N""".formatted(includePath.getFileName()));
+
+        var program = Assembler.assemble(mainPath, List.of(includeDir));
+        assertArrayEquals(new byte[]{10}, program);
+    }
+
+    @Test
+    void includeDirectiveWithIncludeDirsIgnoresCurrentDir() throws IOException {
+        var includeDir = tempDir.resolve("include");
+        Files.createDirectory(includeDir);
+
+        // note how the source file is in the current dir, not in the include dir
+        var includeFile = writeSourceFile(tempDir, "include-", ".define N 10");
+        var mainPath = writeSourceFile(
+                tempDir,
+                "main-",
+                ".include " + includeFile.getFileName()
+        );
+
+        // can't find it, . is not in the search as we gave explicit search dirs
+        var e = assertThrows(AssemblyException.class, () ->
+                Assembler.assemble(mainPath, List.of(includeDir)));
+        assertInstanceOf(IOException.class, e.getCause());
     }
 }

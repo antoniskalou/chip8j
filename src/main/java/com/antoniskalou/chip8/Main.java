@@ -9,6 +9,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.List;
 
 public final class Main {
     static void main(String[] args) {
@@ -26,8 +27,12 @@ public final class Main {
     private static void assemble(Options options) {
         var inputPath = Path.of(options.pathOrUrl);
         var outputPath = Path.of(options.outputPath);
+        var includeDirectories = options.includeDirectories.stream()
+                .distinct()
+                .map(Path::of)
+                .toList();
         try {
-            var bytes = Assembler.assemble(inputPath);
+            var bytes = Assembler.assemble(inputPath, includeDirectories);
             Files.write(outputPath, bytes);
         } catch (IOException e) {
             error(e);
@@ -65,7 +70,11 @@ public final class Main {
         parser.acceptsAll(Arrays.asList("h", "help"), "Show this help page");
 
         var outputOpt = parser
-                .acceptsAll(Arrays.asList("o", "output"), "The output location of the assembler/disassembler")
+                .acceptsAll(List.of("o", "output"), "The output location of the assembler/disassembler")
+                .withOptionalArg()
+                .ofType(String.class);
+        var includeOpt = parser
+                .acceptsAll(List.of("I", "include-directory"))
                 .withOptionalArg()
                 .ofType(String.class);
 
@@ -95,7 +104,8 @@ public final class Main {
                 options.has("ascii"),
                 assemble,
                 disassemble,
-                output
+                output,
+                options.valuesOf(includeOpt)
         );
     }
 
@@ -124,8 +134,8 @@ public final class Main {
             boolean asciiOnly,
             boolean assemble,
             boolean disassemble,
-            // nullable
-            String outputPath
+            String outputPath, // nullable
+            List<String> includeDirectories
     ) {
     }
 }
