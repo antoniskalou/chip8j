@@ -13,8 +13,8 @@ public final class Preprocessor {
     private Preprocessor() {
     }
 
-    public static List<SourceLine> process(String source, Path sourcePath) {
-        var lines = source.lines().toList();
+    public static List<SourceLine> process(Path sourcePath) throws IOException {
+        var lines = Files.readAllLines(sourcePath);
         var sources = new ArrayList<SourceLine>(lines.size());
 
         for (int i = 0; i < lines.size(); i++) {
@@ -25,12 +25,12 @@ public final class Preprocessor {
                 try {
                     sources.addAll(parseInclude(content));
                 } catch (IOException | IllegalArgumentException e) {
-                    throw new AssemblyException(i + 1, original, sourcePath, e);
+                    throw new AssemblyException(sourcePath, i + 1, original, e);
                 }
                 continue;
             }
 
-            sources.add(new SourceLine(i + 1, original, content, sourcePath));
+            sources.add(new SourceLine(sourcePath, i + 1, original, content));
         }
 
         return sources;
@@ -44,7 +44,7 @@ public final class Preprocessor {
         }
 
         var path = Path.of(parts[1]);
-        return process(Files.readString(path), path);
+        return process(path);
     }
 
     private static String removeComments(String line) {

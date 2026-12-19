@@ -12,13 +12,13 @@ public final class AssemblyException extends RuntimeException {
     private final Path sourcePath;
 
     public AssemblyException(SourceLine source, Throwable cause) {
-        this(source.number(), source.original(), source.path(), cause);
+        this(source.path(), source.number(), source.original(), cause);
     }
 
     public AssemblyException(
+            Path sourcePath,
             int lineNumber,
             String sourceLine,
-            Path sourcePath,
             Throwable cause
     ) {
         super(

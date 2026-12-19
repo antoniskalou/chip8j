@@ -199,9 +199,7 @@ class AssemblerTest {
     @Test
     void includeDirectiveFailsIfFileMissing() throws IOException {
         var mainPath = writeSourceFile(tempDir, "main-", ".include doesnt-exist.txt");
-        var e = assertThrows(AssemblyException.class, () ->
-                Assembler.assemble(".include doesnt-exist.txt", mainPath));
-
+        var e = assertThrows(AssemblyException.class, () -> Assembler.assemble(mainPath));
         assertEquals(1, e.lineNumber());
         assertEquals(".include doesnt-exist.txt", e.sourceLine());
         assertEquals(mainPath, e.sourcePath());
