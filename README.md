@@ -209,7 +209,7 @@ the VM encounters.
 
 #### Paths
 
-Currently `.include` will only look for files relative to the current working directory of the assembler. It will not
+By default `.include` will only look for files relative to the current working directory of the assembler. It will not
 recurse any directories or in any way try and resolve the paths, what you give it is what you get.
 
 ```bash
@@ -231,6 +231,23 @@ Exception in thread "main" com.antoniskalou.chip8.asm.AssemblyException: ../main
 Caused by: java.nio.file.NoSuchFileException: my_include.asm8 # can't find it
 # ...
 ```
+
+You can specify include paths with the `-I` flag, which works similarly to GCC and other C compilers. For example:
+
+```bash
+$ ls -l
+main.asm8
+src/
+$ cat main.asm8
+.include my_include.asm8 ; note the lack of src/ prefix
+$ java -jar chip8.jar -Isrc -s main.asm8 -o main.ch8
+$ # works!
+```
+
+The `-I` flag can be repeated as many times as needed.
+
+**Note: if you provide the -I flag, the current directory (i.e. `./`) will no longer be checked for files. If you want
+the current path to be included, you have to add it to the `-I` flags (e.g. `-I. -Isrc`).**
 
 ## Disassembler
 
