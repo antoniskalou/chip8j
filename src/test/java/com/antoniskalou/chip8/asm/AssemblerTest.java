@@ -217,4 +217,14 @@ class AssemblerTest {
         assertEquals(".bytes 0xFFFFFF", e.sourceLine());
         assertEquals(includePath, e.sourcePath());
     }
+
+    @Test
+    void includeDirectiveWithInvalidFormat() throws IOException {
+        var mainPath = writeSourceFile(tempDir, "main-", ".include");
+        var e = assertThrows(AssemblyException.class, () -> Assembler.assemble(mainPath));
+
+        assertEquals(1, e.lineNumber());
+        assertEquals(".include", e.sourceLine());
+        assertEquals(mainPath, e.sourcePath());
+    }
 }

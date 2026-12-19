@@ -24,7 +24,7 @@ public final class Preprocessor {
             if (content.contains(".include")) {
                 try {
                     sources.addAll(parseInclude(content));
-                } catch (IOException e) {
+                } catch (IOException | IllegalArgumentException e) {
                     throw new AssemblyException(i + 1, original, sourcePath, e);
                 }
                 continue;
@@ -38,7 +38,11 @@ public final class Preprocessor {
 
     private static List<SourceLine> parseInclude(String content) throws IOException {
         var parts = content.split("\\s+", 2);
-        // fixme: what happens if parts[1] is missing or its not a path?
+
+        if (parts.length != 2) {
+            throw new IllegalArgumentException("Invalid .include format: no path specified as parameter");
+        }
+
         var path = Path.of(parts[1]);
         return process(Files.readString(path), path);
     }
