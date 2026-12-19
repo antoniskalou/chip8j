@@ -27,8 +27,7 @@ public final class Main {
         var inputPath = Path.of(options.pathOrUrl);
         var outputPath = Path.of(options.outputPath);
         try {
-            var source = Files.readString(inputPath);
-            var bytes = Assembler.assemble(source, inputPath);
+            var bytes = Assembler.assemble(inputPath);
             Files.write(outputPath, bytes);
         } catch (IOException e) {
             error(e);
