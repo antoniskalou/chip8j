@@ -1,5 +1,7 @@
 package com.antoniskalou.chip8.asm;
 
+import java.nio.file.Path;
+
 /**
  * Exception thrown in the context of the assembler/disassembler. Contains
  * information about the source of the error in an assembly file.
@@ -7,14 +9,21 @@ package com.antoniskalou.chip8.asm;
 public final class AssemblyException extends RuntimeException {
     private final int lineNumber;
     private final String sourceLine;
+    private final Path sourcePath;
 
     public AssemblyException(SourceLine source, Throwable cause) {
-        this(source.number(), source.original(), cause);
+        this(source.number(), source.original(), source.path(), cause);
     }
 
-    public AssemblyException(int lineNumber, String sourceLine, Throwable cause) {
+    public AssemblyException(
+            int lineNumber,
+            String sourceLine,
+            Path sourcePath,
+            Throwable cause
+    ) {
         super(
-                "Line %d: %s\n\t%s".formatted(
+                "%s [line %d]: %s\n\t%s".formatted(
+                        sourcePath,
                         lineNumber,
                         cause.getMessage(),
                         sourceLine
@@ -23,6 +32,7 @@ public final class AssemblyException extends RuntimeException {
         );
         this.lineNumber = lineNumber;
         this.sourceLine = sourceLine;
+        this.sourcePath = sourcePath;
     }
 
     public int lineNumber() {
@@ -31,5 +41,9 @@ public final class AssemblyException extends RuntimeException {
 
     public String sourceLine() {
         return sourceLine;
+    }
+
+    public Path sourcePath() {
+        return sourcePath;
     }
 }
