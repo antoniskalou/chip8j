@@ -21,7 +21,7 @@ public final class Preprocessor {
             var original = lines.get(i);
             var content = removeComments(original);
 
-            if (content.contains(".include")) {
+            if (content.startsWith(".include")) {
                 try {
                     sources.addAll(parseInclude(content, dirs));
                 } catch (IOException | IllegalArgumentException e) {
