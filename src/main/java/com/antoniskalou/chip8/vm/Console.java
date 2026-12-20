@@ -4,6 +4,7 @@ import org.jline.terminal.Attributes;
 import org.jline.terminal.Terminal;
 import org.jline.terminal.TerminalBuilder;
 import org.jline.utils.NonBlockingReader;
+import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -137,7 +138,7 @@ final class Console implements AutoCloseable {
         return events;
     }
 
-    private KeyEvent parseKittySequence(String sequence) {
+    private @Nullable KeyEvent parseKittySequence(String sequence) {
         var fields = sequence.split(";", -1);
 
         try {

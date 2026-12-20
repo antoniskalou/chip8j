@@ -1,7 +1,10 @@
 plugins {
     id("java")
     application
+    // Fat jars
     id("com.gradleup.shadow") version "9.2.2"
+    // JSpecify, adds package-info.java with @NullMarked
+    id("io.github.malczuuu.nullmarked") version "1.0.0"
 }
 
 group = "org.antoniskalou.chip8"

@@ -2,6 +2,7 @@ package com.antoniskalou.chip8.asm.preprocessor;
 
 import com.antoniskalou.chip8.asm.AssemblyException;
 import com.antoniskalou.chip8.asm.SourceLine;
+import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -56,8 +57,7 @@ public final class Preprocessor {
         return process(foundPath, dirs);
     }
 
-    // return is nullable if not found
-    private static Path searchForInclude(Path sourceFile, List<Path> dirs) throws IOException {
+    private static @Nullable Path searchForInclude(Path sourceFile, List<Path> dirs) throws IOException {
         var found = dirs.stream()
                 .map(dir -> dir.resolve(sourceFile).normalize())
                 .filter(Files::isRegularFile)

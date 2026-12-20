@@ -3,10 +3,13 @@ package com.antoniskalou.chip8.vm.cpu;
 import java.util.function.IntConsumer;
 
 final class KeyWait {
+    private static final IntConsumer NOOP = (_) -> {
+        // do nothing
+    };
+
     private State state = State.IDLE;
     private int key = -1;
-
-    private IntConsumer onKeyCaptured;
+    private IntConsumer onKeyCaptured = NOOP;
 
     public void start(IntConsumer onKeyCaptured) {
         this.onKeyCaptured = onKeyCaptured;
@@ -28,7 +31,7 @@ final class KeyWait {
         if (state == State.WAITING_FOR_RELEASE && this.key == key && !pressed) {
             state = State.IDLE;
             this.key = -1;
-            this.onKeyCaptured = null;
+            this.onKeyCaptured = NOOP;
         }
     }
 

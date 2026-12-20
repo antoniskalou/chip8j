@@ -77,7 +77,7 @@ public sealed interface Operand {
             return index;
         }
 
-        throw new InvalidInstructionException("Invalid register operand: " + operand.toString());
+        throw new InvalidInstructionException("Invalid register operand: " + operand);
     }
 
     static int immediate(Operand operand) {
@@ -85,7 +85,7 @@ public sealed interface Operand {
             return value;
         }
 
-        throw new InvalidInstructionException("Invalid immediate operand: " + operand.toString());
+        throw new InvalidInstructionException("Invalid immediate operand: " + operand);
     }
 
     static byte immediate8(Operand operand) {

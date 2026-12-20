@@ -39,9 +39,7 @@ class MemoryTest {
         @Test
         void testTooLargeArray() {
             var buf = new byte[1];
-            assertThrows(IllegalArgumentException.class, () -> {
-                memory.load(buf, memory.size());
-            });
+            assertThrows(IllegalArgumentException.class, () -> memory.load(buf, memory.size()));
         }
 
         @Test
@@ -50,17 +48,13 @@ class MemoryTest {
 
             var buf = new byte[halfRam];
             assertDoesNotThrow(() -> memory.load(buf, halfRam));
-            assertThrows(IllegalArgumentException.class, () -> {
-                memory.load(buf, halfRam + 1);
-            });
+            assertThrows(IllegalArgumentException.class, () -> memory.load(buf, halfRam + 1));
         }
 
         @Test
         void testNegativePos() {
             var buf = new byte[1];
-            assertThrows(IllegalArgumentException.class, () -> {
-                memory.load(buf, -1);
-            });
+            assertThrows(IllegalArgumentException.class, () -> memory.load(buf, -1));
         }
     }
 
@@ -80,23 +74,17 @@ class MemoryTest {
 
         @Test
         void testWritePastValidMemory() {
-            assertThrows(IllegalArgumentException.class, () -> {
-                memory.writeU8(memory.size(), 0xFF);
-            });
+            assertThrows(IllegalArgumentException.class, () -> memory.writeU8(memory.size(), 0xFF));
         }
 
         @Test
         void testWriteValueLargerThan8Bits() {
-            assertThrows(IllegalArgumentException.class, () -> {
-                memory.writeU8(0, 0xFF + 1);
-            });
+            assertThrows(IllegalArgumentException.class, () -> memory.writeU8(0, 0xFF + 1));
         }
 
         @Test
         void testReadPastValidMemory() {
-            assertThrows(IllegalArgumentException.class, () -> {
-                memory.readU8(memory.size());
-            });
+            assertThrows(IllegalArgumentException.class, () -> memory.readU8(memory.size()));
         }
     }
 
@@ -123,23 +111,18 @@ class MemoryTest {
 
         @Test
         void testWritePastValidMemory() {
-            assertThrows(IllegalArgumentException.class, () -> {
-                memory.writeU16(memory.size() - 1, 0xDEAD);
-            });
+            assertThrows(IllegalArgumentException.class, () ->
+                    memory.writeU16(memory.size() - 1, 0xDEAD));
         }
 
         @Test
         void testWriteValueLargerThan16Bits() {
-            assertThrows(IllegalArgumentException.class, () -> {
-                memory.writeU16(0, 0xFFFF + 1);
-            });
+            assertThrows(IllegalArgumentException.class, () -> memory.writeU16(0, 0xFFFF + 1));
         }
 
         @Test
         void testReadPastValidMemory() {
-            assertThrows(IllegalArgumentException.class, () -> {
-                memory.readU16(memory.size());
-            });
+            assertThrows(IllegalArgumentException.class, () -> memory.readU16(memory.size()));
         }
     }
 }
