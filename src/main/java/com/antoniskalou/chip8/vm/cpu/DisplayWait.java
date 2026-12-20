@@ -1,5 +1,7 @@
 package com.antoniskalou.chip8.vm.cpu;
 
+import org.jspecify.annotations.Nullable;
+
 import java.util.Optional;
 
 /**
@@ -7,7 +9,7 @@ import java.util.Optional;
  */
 final class DisplayWait {
     private boolean drawPermit;
-    private Instruction pendingDraw;
+    private @Nullable Instruction pendingDraw;
 
     /**
      * Called once per display refresh.

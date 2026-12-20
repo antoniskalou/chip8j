@@ -1,5 +1,7 @@
 package com.antoniskalou.chip8.vm;
 
+import org.jspecify.annotations.Nullable;
+
 import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -45,7 +47,7 @@ public final class Rom {
         return Files.readAllBytes(path);
     }
 
-    private static URI toUrl(String input) {
+    private static @Nullable URI toUrl(String input) {
         try {
             var uri = new URI(input);
             var scheme = uri.getScheme();

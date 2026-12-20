@@ -170,31 +170,35 @@ public final class CodeGenerator {
             return Instruction.x(STORE, register(src));
         }
 
-        if (src instanceof Operand.IndirectIndex) {
-            return Instruction.x(LOAD, register(dest));
-        }
-
-        if (src instanceof Operand.Delay) {
-            return Instruction.x(READ_DELAY, register(dest));
-        }
-
-        if (src instanceof Operand.Key) {
-            return Instruction.x(WAIT_UNTIL_PRESSED, register(dest));
-        }
-
-        if (dest instanceof Operand.Delay) {
-            return Instruction.x(SET_DELAY, register(src));
-        }
-
-        if (dest instanceof Operand.Sound) {
-            return Instruction.x(SET_SOUND, register(src));
-        }
-
-        if (dest instanceof Operand.Register) {
-            if (src instanceof Operand.Register) {
-                return Instruction.xy(SET_VX_TO_VY, register(dest), register(src));
+        switch (src) {
+            case IndirectIndex _ -> {
+                return Instruction.x(LOAD, register(dest));
             }
-            return Instruction.xnn(SET, register(dest), immediate(src));
+            case Delay _ -> {
+                return Instruction.x(READ_DELAY, register(dest));
+            }
+            case Key _ -> {
+                return Instruction.x(WAIT_UNTIL_PRESSED, register(dest));
+            }
+            default -> {
+            }
+        }
+
+        switch (dest) {
+            case Delay _ -> {
+                return Instruction.x(SET_DELAY, register(src));
+            }
+            case Sound _ -> {
+                return Instruction.x(SET_SOUND, register(src));
+            }
+            case Register _ -> {
+                if (src instanceof Register) {
+                    return Instruction.xy(SET_VX_TO_VY, register(dest), register(src));
+                }
+                return Instruction.xnn(SET, register(dest), immediate(src));
+            }
+            default -> {
+            }
         }
 
         throw invalidFormat(dest + " " + src);

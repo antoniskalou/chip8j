@@ -4,12 +4,16 @@ import com.antoniskalou.chip8.asm.Assembler;
 import com.antoniskalou.chip8.asm.Disassembler;
 import com.antoniskalou.chip8.vm.Vm;
 import joptsimple.OptionParser;
+import org.jspecify.annotations.NullUnmarked;
+import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
+
+import static java.util.Objects.requireNonNull;
 
 public final class Main {
     static void main(String[] args) {
@@ -26,7 +30,8 @@ public final class Main {
 
     private static void assemble(Options options) {
         var inputPath = Path.of(options.pathOrUrl);
-        var outputPath = Path.of(options.outputPath);
+        var outputPath = Path.of(requireNonNull(options.outputPath,
+                "missing output path for assemble"));
         var includeDirectories = options.includeDirectories.stream()
                 .distinct()
                 .map(Path::of)
@@ -41,7 +46,8 @@ public final class Main {
 
     private static void disassemble(Options options) {
         var inputPath = Path.of(options.pathOrUrl); // fixme: may be a URL
-        var outputPath = Path.of(options.outputPath);
+        var outputPath = Path.of(requireNonNull(options.outputPath,
+                "missing output path for disassemble"));
         try {
             var bytes = Files.readAllBytes(inputPath);
             var source = Disassembler.disassemble(bytes);
@@ -62,6 +68,9 @@ public final class Main {
         }
     }
 
+    // jopt.simple is a bit weird with nullability, same method, different
+    // nullability contract depending on if the option is required or optional.
+    @NullUnmarked
     private static Options parseOptions(String[] args) {
         var parser = new OptionParser();
         parser.accepts("ascii", "Only use ASCII characters for the sprites");
@@ -134,7 +143,7 @@ public final class Main {
             boolean asciiOnly,
             boolean assemble,
             boolean disassemble,
-            String outputPath, // nullable
+            @Nullable String outputPath,
             List<String> includeDirectories
     ) {
     }

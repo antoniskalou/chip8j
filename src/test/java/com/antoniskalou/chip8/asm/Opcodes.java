@@ -1,7 +1,9 @@
 package com.antoniskalou.chip8.asm;
 
+import org.jspecify.annotations.NonNull;
+
 public class Opcodes {
-    static Case[] CASES = new Case[]{
+    static final Case[] CASES = new Case[]{
             // control flow
             op(0x00E0, "cls"),
             op(0x00EE, "ret"),
@@ -61,6 +63,7 @@ public class Opcodes {
         }
 
         @Override
+        @NonNull
         public String toString() {
             return "Case[opcode=0x%04X, assembly=%s]".formatted(opcode, assembly);
         }
