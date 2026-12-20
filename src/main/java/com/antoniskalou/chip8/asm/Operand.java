@@ -9,12 +9,29 @@ import java.util.regex.Pattern;
 import static com.antoniskalou.chip8.Bytes.requireUnsigned;
 import static java.util.Objects.requireNonNull;
 
+/**
+ * The operand part of an assembly instruction.
+ * <p>
+ * Operands represent the arguments supplied to an instruction, such as the
+ * registers, immediate values or symbols in:
+ *
+ * <pre>{@code
+ * ld v0, 0xFF
+ * }</pre>
+ */
 public sealed interface Operand {
     Pattern REGISTER_PATTERN = Pattern.compile("v\\s*(.+)\\s*");
     Pattern INDIRECT_INDEX_PATTERN = Pattern.compile("\\[\\s*[iI]\\s*]");
     Pattern IDENTIFIER_PATTERN =
             Pattern.compile("[A-Za-z_][A-Za-z0-9_]*");
 
+    /**
+     * Attempt to parse an operand given a plain string token.
+     *
+     * @param token the token to parse.
+     * @return the parsed operand.
+     * @throws InvalidInstructionException if the token does not represent a valid operand.
+     */
     static Operand parse(String token) {
         try {
             return parseOperand(token);
@@ -72,6 +89,13 @@ public sealed interface Operand {
         }
     }
 
+    /**
+     * Fetch the operand's register value.
+     *
+     * @param operand the operand to get the value from.
+     * @return the register value.
+     * @throws InvalidInstructionException if the operand is not a register.
+     */
     static int register(Operand operand) {
         if (operand instanceof Register(int index)) {
             return index;
@@ -80,6 +104,13 @@ public sealed interface Operand {
         throw new InvalidInstructionException("Invalid register operand: " + operand);
     }
 
+    /**
+     * Fetch an immediate 12-bit value.
+     *
+     * @param operand the operand to get the value from.
+     * @return the immediate value.
+     * @throws InvalidInstructionException if the operand is not an immediate value.
+     */
     static int immediate(Operand operand) {
         if (operand instanceof Immediate(int value)) {
             return value;
@@ -88,6 +119,14 @@ public sealed interface Operand {
         throw new InvalidInstructionException("Invalid immediate operand: " + operand);
     }
 
+    /**
+     * Fetch an immediate 8-bit value.
+     *
+     * @param operand the operand to get the value from.
+     * @return the immediate value.
+     * @throws InvalidInstructionException if the operand is not an immediate value,
+     *                                     or if it is larger than 8-bits.
+     */
     static byte immediate8(Operand operand) {
         int value = immediate(operand);
         if (!Bytes.isUnsigned(value, 8)) {
@@ -98,33 +137,63 @@ public sealed interface Operand {
         return (byte) value;
     }
 
+    /**
+     * A register operand, e.g. v1 or vf.
+     *
+     * @param index an index reference to a register.
+     */
     record Register(int index) implements Operand {
         public Register {
             requireUnsigned(index, 4);
         }
     }
 
+    /**
+     * An immediate value, e.g. 0xFF or 1917.
+     *
+     * @param value the value contained in the immediate operand.
+     */
     record Immediate(int value) implements Operand {
         public Immediate {
             requireUnsigned(value, 12);
         }
     }
 
+    /**
+     * The index register I.
+     */
     record Index() implements Operand {
     }
 
-    record Delay() implements Operand {
-    }
-
-    record Sound() implements Operand {
-    }
-
-    record Key() implements Operand {
-    }
-
+    /**
+     * An indirect reference to the index register, commonly known as [I].
+     */
     record IndirectIndex() implements Operand {
     }
 
+    /**
+     * The delay register, commonly known as dt.
+     */
+    record Delay() implements Operand {
+    }
+
+    /**
+     * The sound register, commonly known as st.
+     */
+    record Sound() implements Operand {
+    }
+
+    /**
+     * An operand used by key-related instructions, e.g. @code{ld v2 key}.
+     */
+    record Key() implements Operand {
+    }
+
+    /**
+     * A reference to a symbol somewhere else in the program.
+     *
+     * @param name the name of the reference.
+     */
     record SymbolReference(String name) implements Operand {
         public SymbolReference {
             requireNonNull(name);
