@@ -2,9 +2,19 @@ package com.antoniskalou.chip8.vm;
 
 import com.antoniskalou.chip8.vm.cpu.Cpu;
 
+/**
+ * An exception thrown by the {@link Vm} to indicate some kind of execution
+ * failure.
+ */
 public final class VmException extends RuntimeException {
     private final Cpu.State state;
 
+    /**
+     * Create a new {@link VmException}.
+     *
+     * @param state the current CPU state of the VM.
+     * @param cause the cause of the failure.
+     */
     public VmException(Cpu.State state, Throwable cause) {
         super(formatMessage(state, cause.getMessage()), cause);
         this.state = state;
@@ -49,6 +59,9 @@ public final class VmException extends RuntimeException {
         return String.format("0x%0" + hexWidth + "X (%d)", value, value);
     }
 
+    /**
+     * {@return the state of the CPU when it failed}
+     */
     public Cpu.State state() {
         return state;
     }

@@ -45,8 +45,8 @@ public enum Operation {
     /**
      * Create a new Operation from an opcode.
      *
-     * @param opcode The 16-bit CHIP-8 opcode.
-     * @return A valid CHIP-8 operation.
+     * @param opcode the 16-bit CHIP-8 opcode.
+     * @return a valid CHIP-8 operation.
      * @throws InvalidInstructionException if the opcode is invalid.
      */
     public static Operation ofOpcode(int opcode) {
@@ -124,10 +124,12 @@ public enum Operation {
     }
 
     /**
-     * Returns the Operation as a 16-bit opcode.
+     * Returns the operation as a 16-bit opcode.
      * <p>
      * The non-used fields are 0 values, so for example, 0x1000 represents a JUMP.
      * The last 12-bits being the accepted "operand" of the operation.
+     *
+     * @return the 16-bit opcode.
      */
     public int toOpcode() {
         return switch (this) {

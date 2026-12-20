@@ -7,6 +7,9 @@ import javax.sound.sampled.LineUnavailableException;
 import java.io.IOException;
 import java.util.concurrent.TimeUnit;
 
+/**
+ * The CHIP-8 virtual machine.
+ */
 public final class Vm {
     private static final int TARGET_FPS = 60;
     private static final int TARGET_HZ = 700;
@@ -19,6 +22,13 @@ public final class Vm {
     private Vm() {
     }
 
+    /**
+     * Run the virtual machine until exit. Will block the thread.
+     *
+     * @param options configuration options for the VM.
+     * @throws IOException if the requested ROM could not be loaded.
+     * @throws VmException if VM execution fails.
+     */
     public static void run(Options options) throws IOException {
         final byte[] rom = Rom.load(options.pathOrUrl);
 
@@ -48,7 +58,7 @@ public final class Vm {
                 if (cpu.isSoundPlaying()) {
                     buzzer.start();
                 } else {
-                    buzzer.stop();
+                    buzzer.pause();
                 }
 
                 console.render(screen);
@@ -118,6 +128,12 @@ public final class Vm {
         return System.nanoTime() - start;
     }
 
+    /**
+     * Configuration parameters for {@link Vm}
+     *
+     * @param pathOrUrl a path or a URL to a ROM file.
+     * @param asciiOnly if the rendering should use plain ASCII.
+     */
     public record Options(
             String pathOrUrl,
             boolean asciiOnly

@@ -6,8 +6,10 @@ import com.antoniskalou.chip8.vm.Screen;
 import java.util.random.RandomGenerator;
 
 import static com.antoniskalou.chip8.vm.cpu.Operation.DRAW;
-import static java.util.Objects.requireNonNull;
 
+/**
+ * Represents the CPU of a CHIP-8 VM.
+ */
 public final class Cpu {
     private static final int NUM_REGS = 16;
     private static final int NUM_KEYS = 16;
@@ -29,11 +31,22 @@ public final class Cpu {
     private int dt = 0;
     private int st = 0;
 
+    /**
+     * Creates a new {@link Cpu}.
+     *
+     * @param memory the memory for the CPU to use.
+     * @param screen the screen for the CPU to render to.
+     */
     public Cpu(Memory memory, Screen screen) {
         this.memory = memory;
         this.screen = screen;
     }
 
+    /**
+     * {@return the current state of the CPU}.
+     *
+     * @see Cpu.State
+     */
     public State state() {
         return new State(
                 currentInstruction,
@@ -46,21 +59,43 @@ public final class Cpu {
         );
     }
 
+    /**
+     * Change the state of a key press event.
+     *
+     * @param key     the key to change the state of.
+     * @param pressed {@code true} if the key is pressed, {@code false} if released.
+     * @throws IndexOutOfBoundsException if the given key is larger than the number of
+     *                                   available keys.
+     */
     public void pressKey(int key, boolean pressed) {
-        assert (key >= 0 && key < NUM_KEYS);
+        if (key < 0 || key >= NUM_KEYS) {
+            throw new IndexOutOfBoundsException(key);
+        }
 
         keys[key] = pressed;
         keyWait.onKeyEvent(key, pressed);
     }
 
+    /**
+     * Signal to the CPU that the display is ready to be redrawn.
+     */
     public void displayRefresh() {
         displayWait.displayRefresh();
     }
 
+    /**
+     * {@return {@code true} if there is currently sound playing, {@code false} otherwise}
+     */
     public boolean isSoundPlaying() {
         return st > 2;
     }
 
+    /**
+     * Tick the CPU, will execute the fetch/decode/execute cycle exactly once.
+     *
+     * @throws com.antoniskalou.chip8.InvalidInstructionException if an invalid instruction is
+     *                                                            encountered during execution.
+     */
     public void tick() {
         // suspend execution if we're waiting for press
         if (keyWait.isWaiting()) {
@@ -87,6 +122,12 @@ public final class Cpu {
         execute(currentInstruction);
     }
 
+    /**
+     * Tick the timers of the CHIP-8 VM.
+     * <p>
+     * In particular, these are the sound (st) and delay (dt) timers. These are generally
+     * ticked at a different rate than the CPU itself.
+     */
     public void tickTimers() {
         if (dt > 0) dt -= 1;
         if (st > 0) st -= 1;
@@ -236,6 +277,17 @@ public final class Cpu {
         }
     }
 
+    /**
+     * A snapshot of the CPU state.
+     *
+     * @param lastInstruction the last instruction that was successfully executed.
+     * @param v               all V registers.
+     * @param i               the index register (I).
+     * @param pc              the program counter (PC).
+     * @param sp              the stack pointer (SP).
+     * @param dt              the delay timer (DT).
+     * @param st              the sound timer (ST).
+     */
     public record State(
             Instruction lastInstruction,
             int[] v,
@@ -245,9 +297,5 @@ public final class Cpu {
             int dt,
             int st
     ) {
-        public State {
-            requireNonNull(lastInstruction);
-            requireNonNull(v);
-        }
     }
 }

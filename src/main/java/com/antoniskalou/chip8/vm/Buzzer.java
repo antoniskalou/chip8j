@@ -6,7 +6,13 @@ import javax.sound.sampled.LineUnavailableException;
 import javax.sound.sampled.SourceDataLine;
 import java.util.concurrent.locks.LockSupport;
 
-public final class Buzzer implements AutoCloseable {
+/**
+ * A CHIP-8 buzzer, used for playing "beep" sounds at the user's discretion.
+ * <p>
+ * The buzzer holds on to resources, so it must be closed when it is no longer needed. It will start
+ * a daemon thread to play sounds on so as not to block the main thread.
+ */
+final class Buzzer implements AutoCloseable {
     private static final float SAMPLE_RATE = 44100;
 
     private final SourceDataLine line;
@@ -16,6 +22,11 @@ public final class Buzzer implements AutoCloseable {
     private volatile boolean playing = false;
     private volatile boolean running = true;
 
+    /**
+     * Create a new {@link Buzzer}.
+     *
+     * @throws LineUnavailableException if the audio line can not be created.
+     */
     public Buzzer() throws LineUnavailableException {
         var format = new AudioFormat(SAMPLE_RATE, 8, 1, true, false);
 
@@ -51,15 +62,30 @@ public final class Buzzer implements AutoCloseable {
         line.close();
     }
 
+    /**
+     * Start playing the buzzer, will beep continuously until stopped.
+     *
+     * @see #pause()
+     */
     public void start() {
         playing = true;
         LockSupport.unpark(audioThread);
     }
 
-    public void stop() {
+    /**
+     * Pause buzzer playback, will stop all sounds until started again.
+     * <p>
+     * Can be restarted safely with {@link #start()}.
+     */
+    public void pause() {
         playing = false;
     }
 
+    /**
+     * Release the audio line and the background thread.
+     * <p>
+     * Will join on the audio thread, so may block.
+     */
     @Override
     public void close() {
         running = false;
