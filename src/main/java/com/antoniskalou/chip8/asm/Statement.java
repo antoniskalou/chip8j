@@ -15,7 +15,7 @@ public sealed interface Statement {
     /**
      * Represents a plain instruction.
      *
-     * @param mnemonic the assembly mnemonic of the instruction, e.g. @code{draw}.
+     * @param mnemonic the assembly mnemonic of the instruction, e.g. {@code draw}.
      * @param operands the list of operands that apply to the instruction.
      */
     record Instruction(

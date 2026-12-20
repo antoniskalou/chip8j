@@ -138,7 +138,7 @@ public sealed interface Operand {
     }
 
     /**
-     * A register operand, e.g. v1 or vf.
+     * A register operand, e.g. {@code v1} or {@code vf}.
      *
      * @param index an index reference to a register.
      */
@@ -149,7 +149,7 @@ public sealed interface Operand {
     }
 
     /**
-     * An immediate value, e.g. 0xFF or 1917.
+     * An immediate value, e.g. {@code 0xFF} or {@code 1917}.
      *
      * @param value the value contained in the immediate operand.
      */
@@ -160,31 +160,31 @@ public sealed interface Operand {
     }
 
     /**
-     * The index register I.
+     * The index register {@code I}.
      */
     record Index() implements Operand {
     }
 
     /**
-     * An indirect reference to the index register, commonly known as [I].
+     * An indirect reference to the index register, commonly known as {@code [I]}.
      */
     record IndirectIndex() implements Operand {
     }
 
     /**
-     * The delay register, commonly known as dt.
+     * The delay register, commonly known as {@code dt}.
      */
     record Delay() implements Operand {
     }
 
     /**
-     * The sound register, commonly known as st.
+     * The sound register, commonly known as {@code st}.
      */
     record Sound() implements Operand {
     }
 
     /**
-     * An operand used by key-related instructions, e.g. @code{ld v2 key}.
+     * An operand used by key-related instructions, e.g. {@code ld v2 key}.
      */
     record Key() implements Operand {
     }

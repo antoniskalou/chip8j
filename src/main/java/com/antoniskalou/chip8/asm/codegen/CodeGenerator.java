@@ -15,7 +15,7 @@ import static com.antoniskalou.chip8.asm.Operand.*;
 import static com.antoniskalou.chip8.vm.cpu.Operation.*;
 
 /**
- * The final step in the assembly process, emit the bytes that will be used as
+ * The final step in the assembly process; emit the bytes that will be used as
  * the ROM for the CHIP-8 program, provided by the {@link com.antoniskalou.chip8.asm.resolver.Resolver}.
  */
 public final class CodeGenerator {

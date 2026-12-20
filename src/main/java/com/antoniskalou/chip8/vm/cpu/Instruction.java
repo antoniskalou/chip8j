@@ -4,6 +4,11 @@ import static com.antoniskalou.chip8.Bytes.requireUnsigned;
 
 /**
  * Represents a 16-bit CHIP-8 instruction.
+ * <p>
+ * The constructors and static factory methods of this class don't check that
+ * the instruction is completely correct. It will only check the {@link Operation}
+ * is considered valid (as in, a valid opcode was provided). It does not check
+ * the operands actually match the operation.
  */
 public final class Instruction {
     private int opcode;
