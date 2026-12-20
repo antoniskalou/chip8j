@@ -8,7 +8,7 @@ import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-public class AssembleDisassembleTest {
+class AssembleDisassembleTest {
     @TempDir
     Path tempDir;
 

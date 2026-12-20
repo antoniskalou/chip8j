@@ -52,21 +52,21 @@ public final class AssemblyException extends RuntimeException {
     }
 
     /**
-     * {@return the line number in the source file.}
+     * {@return the line number in the source file}
      */
     public int lineNumber() {
         return lineNumber;
     }
 
     /**
-     * {@return the contents of the original line in the source file.}
+     * {@return the contents of the original line in the source file}
      */
     public String sourceLine() {
         return sourceLine;
     }
 
     /**
-     * {@return the path of the source file.}
+     * {@return the path of the source file}
      */
     public Path sourcePath() {
         return sourcePath;

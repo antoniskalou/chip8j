@@ -8,7 +8,7 @@ import java.util.List;
  */
 public sealed interface Statement {
     /**
-     * {@return the instruction size of the statement in bytes.}
+     * {@return the instruction size of the statement in bytes}
      */
     int byteSize();
 

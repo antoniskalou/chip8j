@@ -10,10 +10,25 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Preprocessor for CHIP-8 assembly files. Will resolve {@code .include} directives
+ * and fetch relevant files to be provided to the {@link com.antoniskalou.chip8.asm.parser.Parser}.
+ */
 public final class Preprocessor {
     private Preprocessor() {
     }
 
+    /**
+     * Process a file, returning a list of {@link SourceLine}.
+     *
+     * @param sourcePath the path of the source file.
+     * @param dirs       the directories to include in the search path.
+     * @return a list of {@link SourceLine}.
+     * @throws IOException       if the file is missing, can not be read, or is a
+     *                           directory.
+     * @throws AssemblyException if a {@code .include} is not found or if it
+     *                           uses an invalid format.
+     */
     public static List<SourceLine> process(Path sourcePath, List<Path> dirs) throws IOException {
         var lines = Files.readAllLines(sourcePath);
         var sources = new ArrayList<SourceLine>(lines.size());
