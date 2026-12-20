@@ -49,7 +49,7 @@ public final class Cpu {
      */
     public State state() {
         return new State(
-                currentInstruction,
+                new Instruction(currentInstruction),
                 v.clone(),
                 i,
                 pc,

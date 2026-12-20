@@ -13,7 +13,17 @@ public final class Instruction {
      */
     public Instruction(int opcode) {
         requireUnsigned(opcode, 16);
+        this.opcode = opcode;
         decodeInto(opcode);
+    }
+
+    /**
+     * Copy-constructor for an {@link Instruction}.
+     *
+     * @param instruction the instruction to copy.
+     */
+    public Instruction(Instruction instruction) {
+        this(instruction.opcode);
     }
 
     public static Instruction of(Operation op) {
