@@ -9,6 +9,9 @@ import com.antoniskalou.chip8.asm.Statement;
 import java.util.*;
 import java.util.regex.Pattern;
 
+/**
+ * Parses source lines provided by the {@link com.antoniskalou.chip8.asm.preprocessor.Preprocessor}.
+ */
 public final class Parser {
     private static final Pattern IDENTIFIER_PATTERN =
             Pattern.compile("\\b[A-Za-z_][A-Za-z0-9_]*\\b");
@@ -16,6 +19,13 @@ public final class Parser {
     private Parser() {
     }
 
+    /**
+     * Parse a list of source lines, returning a {@link ParsedProgram}.
+     *
+     * @param sources a list of lines to parse.
+     * @return a parsed program.
+     * @throws AssemblyException if there are assembly errors in the program.
+     */
     public static ParsedProgram parse(List<SourceLine> sources) {
         var parsedLines = new ArrayList<ParsedLine>();
         var constants = new HashMap<String, Integer>();

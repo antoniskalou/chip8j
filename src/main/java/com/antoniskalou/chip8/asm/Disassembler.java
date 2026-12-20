@@ -7,10 +7,20 @@ import com.antoniskalou.chip8.vm.cpu.Instruction;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Disassembler for CHIP-8. Loads raw bytes and transforms them to a format
+ * that can then be recompiled by the {@link Assembler}.
+ */
 public final class Disassembler {
     private Disassembler() {
     }
 
+    /**
+     * Disassemble raw bytes into source code.
+     *
+     * @param source the bytes to disassemble.
+     * @return the source code.
+     */
     public static String disassemble(byte[] source) {
         final var lines = new ArrayList<String>(source.length / 2);
         for (int i = 0; i < source.length; i += 2) {

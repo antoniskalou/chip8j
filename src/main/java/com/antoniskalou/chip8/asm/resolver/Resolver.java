@@ -12,10 +12,24 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
+/**
+ * Resolves symbols and references in a parsed program provided by the
+ * {@link com.antoniskalou.chip8.asm.parser.Parser}.
+ */
 public final class Resolver {
     private Resolver() {
     }
 
+    /**
+     * Resolve a {@link ParsedProgram}, returning a {@link ResolvedProgram}.
+     * <p>
+     * Programs with invalid or duplicate symbols are rejected, along with
+     * statements that contain invalid values.
+     *
+     * @param program the program to resolve.
+     * @return the resolved program.
+     * @throws AssemblyException if an invalid instruction was encountered.
+     */
     public static ResolvedProgram resolve(ParsedProgram program) {
         var addresses = new ArrayList<Integer>();
         var symbols = resolveSymbols(program, addresses);

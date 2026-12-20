@@ -1,6 +1,12 @@
 package com.antoniskalou.chip8.vm;
 
-public final class Fonts {
+/**
+ * The fonts that are by default loaded into the CHIP-8 VM.
+ */
+final class Fonts {
+    /**
+     * Raw bytes of the set of fonts.
+     */
     public static final byte[] FONTSET = {
             (byte) 0xF0, (byte) 0x90, (byte) 0x90, (byte) 0x90, (byte) 0xF0, // 0
             (byte) 0x20, (byte) 0x60, (byte) 0x20, (byte) 0x20, (byte) 0x70, // 1
@@ -19,7 +25,15 @@ public final class Fonts {
             (byte) 0xF0, (byte) 0x80, (byte) 0xF0, (byte) 0x80, (byte) 0xF0, // E
             (byte) 0xF0, (byte) 0x80, (byte) 0xF0, (byte) 0x80, (byte) 0x80  // F
     };
+
+    /**
+     * The byte-size of the set of fonts.
+     */
     public static final int FONTSET_SIZE = FONTSET.length;
+
+    /**
+     * The address in memory to write the fonts to.
+     */
     public static final int BASE_ADDRESS = 0x0;
 
     private Fonts() {

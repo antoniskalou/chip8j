@@ -2,7 +2,7 @@ package com.antoniskalou.chip8.asm;
 
 import org.jspecify.annotations.NonNull;
 
-public class Opcodes {
+final class Opcodes {
     static final Case[] CASES = new Case[]{
             // control flow
             op(0x00E0, "cls"),

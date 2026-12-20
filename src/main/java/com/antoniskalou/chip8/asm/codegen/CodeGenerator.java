@@ -14,10 +14,21 @@ import java.util.List;
 import static com.antoniskalou.chip8.asm.Operand.*;
 import static com.antoniskalou.chip8.vm.cpu.Operation.*;
 
+/**
+ * The final step in the assembly process; emit the bytes that will be used as
+ * the ROM for the CHIP-8 program, provided by the {@link com.antoniskalou.chip8.asm.resolver.Resolver}.
+ */
 public final class CodeGenerator {
     private CodeGenerator() {
     }
 
+    /**
+     * Generate the bytes for the given {@link ResolvedProgram}.
+     *
+     * @param program the resolved program to generate bytes for.
+     * @return the finished program.
+     * @throws AssemblyException if an invalid instruction was used.
+     */
     public static byte[] generate(ResolvedProgram program) {
         var output = new ByteArrayOutputStream();
 
