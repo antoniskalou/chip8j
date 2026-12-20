@@ -26,7 +26,7 @@ class DisplayWaitTest {
 
     @Test
     void defaultsToNotBeingResumed() {
-        assertTrue(displayWait.resume().isEmpty());
+        assertNull(displayWait.resume());
     }
 
     @Test
@@ -38,7 +38,7 @@ class DisplayWaitTest {
     @Test
     void displayRefreshAloneDoesntResume() {
         displayWait.displayRefresh();
-        assertFalse(displayWait.resume().isPresent());
+        assertNull(displayWait.resume());
     }
 
     @Test
@@ -65,13 +65,12 @@ class DisplayWaitTest {
         displayWait.waitFor(instruction);
 
         var resumedInst = displayWait.resume();
-        assertTrue(resumedInst.isPresent());
-        assertSame(instruction, resumedInst.get());
+        assertSame(instruction, resumedInst);
     }
 
     @Test
     void resumeReturnsEmptyWhenWaitingButNoDrawPending() {
         displayWait.waitFor(instruction);
-        assertTrue(displayWait.resume().isEmpty());
+        assertNull(displayWait.resume());
     }
 }

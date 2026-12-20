@@ -69,7 +69,10 @@ public final class Cpu {
 
         // execute any pending display events
         if (displayWait.isWaiting()) {
-            displayWait.resume().ifPresent(this::execute);
+            Instruction inst = displayWait.resume();
+            if (inst != null) {
+                execute(inst);
+            }
             return;
         }
 

@@ -2,10 +2,8 @@ package com.antoniskalou.chip8.vm.cpu;
 
 import org.jspecify.annotations.Nullable;
 
-import java.util.Optional;
-
 /**
- * Encapsulates the logic for the Chip8 drawing "quick".
+ * Encapsulates the logic for the Chip8 drawing "quirk".
  */
 final class DisplayWait {
     private boolean drawPermit;
@@ -17,7 +15,6 @@ final class DisplayWait {
     public void displayRefresh() {
         drawPermit = true;
     }
-
 
     /**
      * Attempts to acquire permission to draw.
@@ -37,17 +34,17 @@ final class DisplayWait {
     }
 
     /**
-     * Attempt to resume drawing, returning Optional.empty if no draw is pending
+     * Attempt to resume drawing, returning {@code null} if no draw is pending
      * or not permitted.
      */
-    public Optional<Instruction> resume() {
+    public @Nullable Instruction resume() {
         if (pendingDraw == null || !tryAcquire()) {
-            return Optional.empty();
+            return null;
         }
 
         var inst = pendingDraw;
         pendingDraw = null;
-        return Optional.of(inst);
+        return inst;
     }
 
     /**
