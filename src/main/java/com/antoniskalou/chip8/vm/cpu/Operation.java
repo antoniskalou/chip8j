@@ -6,39 +6,141 @@ import com.antoniskalou.chip8.InvalidInstructionException;
  * Represents a 16-bit CHIP-8 operation.
  */
 public enum Operation {
+    /**
+     * {@code cls}
+     */
     CLEAR,
+    /**
+     * {@code ret}
+     */
     RETURN,
+    /**
+     * {@code ld vx N}
+     */
     SET,
+    /**
+     * {@code ld i N}
+     */
     SET_INDEX,
+    /**
+     * {@code ld delay N}
+     */
     SET_DELAY,
+    /**
+     * {@code ld sound N}
+     */
     SET_SOUND,
+    /**
+     * {@code ld vx vy}
+     */
     SET_VX_TO_VY,
+    /**
+     * {@code font N}
+     */
     SET_FONT,
+    /**
+     * {@code ld vx delay}
+     */
     READ_DELAY,
+    /**
+     * {@code rand vx N}
+     */
     RANDOM,
+    /**
+     * {@code add vx N}
+     */
     ADD,
+    /**
+     * {@code add i N}
+     */
     ADD_TO_INDEX,
+    /**
+     * {@code add vx vy}
+     */
     ADD_VX_TO_VY,
+    /**
+     * {@code sub vx vy}
+     */
     SUBTRACT_VY_FROM_VX,
+    /**
+     * {@code subn vx vy}
+     */
     SUBTRACT_VX_FROM_VY,
+    /**
+     * {@code shr vx}
+     */
     SHIFT_RIGHT,
+    /**
+     * {@code shl vx}
+     */
     SHIFT_LEFT,
+    /**
+     * {@code or vx vy}
+     */
     BINARY_OR,
+    /**
+     * {@code and vx vy}
+     */
     BINARY_AND,
+    /**
+     * {@code xor vx vy}
+     */
     BINARY_XOR,
+    /**
+     * {@code bcd vx}
+     */
     BCD,
+    /**
+     * {@code jp N}
+     */
     JUMP,
+    /**
+     * {@code jp v0 N}
+     */
     JUMP_V0,
+    /**
+     * {@code call N}
+     */
     CALL,
+    /**
+     * {@code se vx N}
+     */
     SKIP_IF_EQ,
+    /**
+     * {@code sne vx N}
+     */
     SKIP_IF_NE,
+    /**
+     * {@code se vx vy}
+     */
     SKIP_IF_VX_VY_EQ,
+    /**
+     * {@code sne vx vy}
+     */
     SKIP_IF_VX_VY_NE,
+    /**
+     * {@code skp vx}
+     */
     SKIP_IF_PRESSED,
+    /**
+     * {@code sknp vx}
+     */
     SKIP_IF_NOT_PRESSED,
+    /**
+     * {@code draw vx vy N}
+     */
     DRAW,
+    /**
+     * {@code ld vx [i]}
+     */
     LOAD,
+    /**
+     * {@code ld [i] vx}
+     */
     STORE,
+    /**
+     * {@code ld vx key}
+     */
     WAIT_UNTIL_PRESSED,
     ;
 

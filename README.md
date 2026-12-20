@@ -101,9 +101,11 @@ label:
     ; register operations
     ld v1 10
     add v1 10
+    add v1 v2
     ld v1 v2
     or v1 v2
     and v1 v2
+    xor v1 v2
     sub v1 v2  ; v2 - v1
     subn v1 v2 ; v1 - v2
     shr v1 
